@@ -14,7 +14,7 @@ const panelOf = id => read(fileOf(id)).match(/<!-- PAGE CONNECTIONS:START -->([\
 const linkedIds = html => [...html.matchAll(/<a\b[^>]*\bdata-page="([^"]+)"/g)].map(m => m[1]);
 
 test('the web-linked graph covers exactly the indexed pages, not retired or verification URLs', () => {
-  const indexed = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname.slice(1) || 'index.html');
+  const indexed = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => require('../scripts/site-config.cjs').sourceFileFor(new URL(m[1]).pathname));
   assert.deepEqual(publicIds.map(fileOf).sort(), indexed.sort());
   assert.equal(subjects.length, 17);
   for (const id of publicIds) {

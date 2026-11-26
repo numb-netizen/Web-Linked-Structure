@@ -7,7 +7,7 @@
 - The former `static.yml` uploaded `.` and the former Jekyll workflow built `./`. Both targeted the same Pages environment as `pages.yml`; whichever deployed last could put the real site under `/site/`. Those two competing workflows are removed, and were also disabled in GitHub while this branch was being prepared. Do not add a second Pages publisher.
 - `tests/site-deployment.test.cjs` guards against multiple publishers and inconsistent origins. A deployment recovery should rerun **Deploy HSC site to GitHub Pages**, not upload the entire repository.
 - `site/site/index.html` is a small, `noindex` compatibility redirect for the old **`/site/` entry** only. JavaScript preserves its query/fragment, and a meta refresh/root link also works without JavaScript. It is not a second copy of the website. Old deeper `/site/<page>.html` links are not aliased: remove the `/site` prefix.
-- DNS/HTTPS/Pages settings are external to these files. `CNAME` alone does not configure DNS. Preview/local servers should serve `site/` directly.
+- DNS/HTTPS/Pages settings are external to these files. `CNAME` alone does not configure DNS. Serve `site/` for the flat/native-compatible preview. The [clean URL build](clean-urls-and-public-sources.md) generates 33 additional directory indexes only in ignored preview output or the Pages artifact, after the flat offline manifest; serve that generated output to preview `/teachers/` and other clean routes. Old `.html` files, native storage and the domain remain intact.
 
 ### Storage and app compatibility
 
@@ -57,6 +57,8 @@ node scripts/breadcrumbs.cjs
 node scripts/bangla-mcq.cjs --check
 node scripts/ict-mcq.cjs --check
 node scripts/college-archive.cjs --check
+node scripts/college-public-sources.cjs --check
+node scripts/web-routes.cjs --check
 node scripts/offline-manifest.cjs site
 node --test tests/*.test.cjs
 ```
@@ -71,6 +73,7 @@ node tests/bangla-mcq-browser.cjs
 node tests/ict-mcq-browser.cjs
 node tests/hadi-speech-browser.cjs
 node tests/college-archive-browser.cjs
+node tests/web-routes-browser.cjs
 node tests/desktop-lite-browser.cjs
 node tests/android-browser.cjs
 node tests/web-linked-browser.cjs

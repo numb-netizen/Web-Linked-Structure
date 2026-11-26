@@ -110,8 +110,8 @@ async function load(page,index=0) {
       assert.equal(await page.locator('[data-archive-src] a[target="_blank"]').count(),2);
       if(mode==='blocked-storage')await load(page);
       else {assert.equal(await page.locator('.archive-load:visible').count(),0);assert.deepEqual(images,[]);}
-      await page.locator('.archive-contact>summary').click();
-      assert.match(await page.locator('.archive-contact').textContent(),/\+880832556059/);
+      await page.locator('#archive-info .archive-contact>summary').click();
+      assert.match(await page.locator('#archive-info .archive-contact').textContent(),/\+880832556059/);
       assert.equal(await fits(page),true,mode);
       assert.deepEqual(unknown,[]);assert.deepEqual(errors,[]);await context.close();
     }

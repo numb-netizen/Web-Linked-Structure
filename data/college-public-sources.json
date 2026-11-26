@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "publicationCutoff": "2026-11-19",
+  "publicationCutoffBn": "১৯ নভেম্বর ২০২৬",
+  "boardNotices": [
+    {
+      "id": "board-2033",
+      "date": "2026-11-19",
+      "dateBn": "১৯ নভেম্বর ২০২৬",
+      "title": "এইচএসসি (সাপ্লিমেন্টারি) পরীক্ষা ২০২৬-এর কেন্দ্র তালিকা",
+      "url": "https://sylhetboard.gov.bd/notices/2033",
+      "scope": "HSC ২০২৬ সাপ্লিমেন্টারি",
+      "note": "এটি ২০২৬ সালের সাপ্লিমেন্টারি পরীক্ষার বিজ্ঞপ্তি; HSC ২০২৭-এর রুটিন বা কেন্দ্রের ঘোষণা নয়।"
+    },
+    {
+      "id": "board-2031",
+      "date": "2026-11-15",
+      "dateBn": "১৫ নভেম্বর ২০২৬",
+      "title": "এইচএসসি পরীক্ষা ২০২৬ (সাপ্লিমেন্টারি)-এর ফরম ফিলাপের সময় বর্ধিতকরণ সংক্রান্ত বিজ্ঞপ্তি",
+      "url": "https://sylhetboard.gov.bd/notices/2031",
+      "scope": "HSC ২০২৬ সাপ্লিমেন্টারি",
+      "note": "সময় বর্ধিতকরণ বিষয়ে বোর্ডের এই তারিখের নোটিশ। এখনো সময় আছে বা সবাই আবেদনযোগ্য—এমন দাবি করা হচ্ছে না; মূল নথি ও পরের সংশোধনী দেখো।"
+    },
+    {
+      "id": "board-2030",
+      "date": "2026-11-15",
+      "dateBn": "১৫ নভেম্বর ২০২৬",
+      "title": "২০২৬–২৭ শিক্ষাবর্ষে একাদশ শ্রেণিতে অনলাইনে ভর্তিকৃত শিক্ষার্থীদের রেজিস্ট্রেশন সংক্রান্ত",
+      "url": "https://sylhetboard.gov.bd/notices/2030",
+      "scope": "একাদশ · ২০২৬–২৭ শিক্ষাবর্ষ",
+      "note": "উল্লিখিত শিক্ষাবর্ষের শিক্ষার্থীদের রেজিস্ট্রেশন বিষয়ে বোর্ডের বিজ্ঞপ্তি; এটি HSC ২০২৭-এর পরীক্ষার রুটিন বা কলেজের নিজস্ব নতুন ভর্তি বিজ্ঞপ্তি নয়।"
+    }
+  ],
+  "institutionEvidence": {
+    "date": "2026-04-18",
+    "dateBn": "১৮ এপ্রিল ২০২৬",
+    "title": "২০২৬ সালের HSC কেন্দ্র নির্ধারণের বোর্ড-নথি",
+    "url": "https://sylhetboard.gov.bd/public/attachment/2026/4/HSC26_Center_with_forwarding.pdf",
+    "eiin": "১২৯৪১২",
+    "institution": "CHUNARUGHAT GOVT. COLLEGE",
+    "reference": "তালিকার ক্রমিক ১৭৫–১৭৬"
+  },
+  "teacherEvidence": [
+    {
+      "date": "2026-08-07",
+      "dateBn": "৭ আগস্ট ২০২৬",
+      "title": "HSC ২০২৬ · ইতিহাস ২য় পত্রের পরীক্ষক তালিকা",
+      "url": "https://sylhetboard.gov.bd/public/attachment/2026/8/h26_Examiner_Website_305.pdf",
+      "teachers": [
+        {"id": "teacher-history-two", "name": "মাহবুবা আক্তার", "sourceName": "MAHBUBA AKTER", "designation": "প্রভাষক"},
+        {"id": "teacher-history-one", "name": "মোঃ রবিউল হোসেন", "sourceName": "MD. ROBIUL HOSSAIN", "designation": "সহকারী অধ্যাপক"}
+      ]
+    },
+    {
+      "date": "2026-08-12",
+      "dateBn": "১২ আগস্ট ২০২৬",
+      "title": "HSC ২০২৬ · পৌরনীতি ও সুশাসন ২য় পত্রের পরীক্ষক তালিকা",
+      "url": "https://www.sylhetboard.gov.bd/public/attachment/2026/8/h26_Examiner_Website_270.pdf",
+      "teachers": [
+        {"id": "teacher-political-two", "name": "বাবুল শেখ", "sourceName": "BABUL SHEIKH", "designation": "প্রভাষক"},
+        {"id": "teacher-political-one", "name": "তানভীর হাসিব", "sourceName": "TANVIR HASIB", "designation": "প্রভাষক"}
+      ]
+    }
+  ],
+  "verifiedTeacherSocialLinks": []
+}

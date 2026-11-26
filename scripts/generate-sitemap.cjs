@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
-const {SITE_ORIGIN: BASE} = require('./site-config.cjs');
+const {SITE_ORIGIN: BASE, publicPath} = require('./site-config.cjs');
 // Compatibility pages remain available to existing links but are intentionally not promoted.
 const retired = new Set(['dabi.html', 'geography.html']);
 
@@ -25,7 +25,7 @@ function makeSitemap(root, {lastmod} = {}) {
     .filter(name => !isNoIndex(fs.readFileSync(path.join(root, name), 'utf8')))
     .sort();
   if (isNoIndex(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))) throw new Error('Homepage marked noindex');
-  const entries = [['index.html', BASE + '/'], ...pages.map(name => [name, BASE + '/' + encodeURIComponent(name)])];
+  const entries = [['index.html', BASE + '/'], ...pages.map(name => [name, BASE + publicPath(name)])];
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     entries.map(([name, url]) => {

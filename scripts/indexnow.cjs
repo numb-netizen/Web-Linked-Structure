@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 
-const {SITE_ORIGIN: BASE} = require('./site-config.cjs');
+const {SITE_ORIGIN: BASE, publicPath} = require('./site-config.cjs');
 const HOST = new URL(BASE).host;
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 const SITE = path.resolve(__dirname, '..', 'site');
@@ -26,7 +26,7 @@ function sitemapUrls(root = SITE) {
   return [...fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 }
 
-const pageUrl = file => BASE + '/' + (file === 'index.html' ? '' : encodeURIComponent(file));
+const pageUrl = file => BASE + publicPath(file);
 
 // Map changed repository paths to the public URLs worth recrawling.
 // `deleted` pages are included too: a 404 tells the engines to drop them from results quickly.

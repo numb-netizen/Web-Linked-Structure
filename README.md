@@ -4,6 +4,14 @@
 
 **সাইটের মূল ঠিকানা:** https://chugc.cc.cd/
 
+## পরিষ্কার ওয়েব ঠিকানা ও নতুন যাচাই করা সূত্র
+
+- ওয়েবে **[/teachers/](https://chugc.cc.cd/teachers/)**, **[/college-info/](https://chugc.cc.cd/college-info/)**, **[/routine/#arts](https://chugc.cc.cd/routine/#arts)**—শেষে `.html` ছাড়া ঠিকানা। Pages build-এ ৩৩টি আসল directory-index তৈরি হয়; সরাসরি খোলা, refresh ও JavaScript বন্ধ রেখেও এসব পেজ পড়া ও লিংক ব্যবহার করা যায়। শুধু address bar-এর লেখা লুকানো নয়।
+- পুরোনো `.html` পেজের সম্পূর্ণ কনটেন্ট ও অ্যাপের flat offline ফাইল রাখা আছে। সাধারণ ওয়েব ব্রাউজারে JavaScript চললে পুরোনো লিংক query/fragment-সহ পরিষ্কার ঠিকানায় যায়; একই ডোমেইনের Windows Lite/WebView2 অ্যাপেও এই পরিবর্তন বন্ধ থাকে। Script বন্ধ/ব্যর্থ হলে পুরোনো লিংকেও পেজ পড়া যায়; shared হোমের no-JS source-এ অ্যাপ-সামঞ্জস্যপূর্ণ পুরোনো লিংক থাকে। একই origin-এর tracker key/progress অপরিবর্তিত।
+- **[বোর্ডের বিজ্ঞপ্তি ও নতুন পাওয়া সূত্র](https://chugc.cc.cd/college-info/#board-updates)**—১৯ নভেম্বর ২০২৬ পর্যন্ত প্রকাশিত নির্বাচিত বোর্ড-নোটিশ, তারিখ ও প্রযোজ্য শিক্ষাবর্ষসহ। HSC ২০২৬ সাপ্লিমেন্টারি এবং একাদশ ২০২৬–২৭-এর নোটিশকে HSC ২০২৭-এর চূড়ান্ত রুটিন বা কলেজের নিজস্ব নতুন ঘোষণা বলা হয়নি।
+- **[শিক্ষকতথ্যের অতিরিক্ত বোর্ড-সূত্র](https://chugc.cc.cd/teachers/#board-teacher-evidence)**—আগস্ট ২০২৬-এর পরীক্ষক তালিকায় চারজনের প্রতিষ্ঠান ও নথির সময়কার পদবি; বর্তমান নিয়োগের নতুন ঘোষণা নয়। আগের ১৪টি পরিচিতি/ছবি/যোগাযোগ অক্ষত। নিশ্চিত official verification না পাওয়ায় কোনো অনুমানভিত্তিক Facebook profile যোগ হয়নি।
+- বর্তমান ডোমেইন, native storage origin/allowlist, signing ও পুরোনো Full/Lite/Android release বদলায় না। ১২৪টি flat offline resource; web aliases, দূরের ছবি ও MP4 ওই manifest-এ নেই। [Routing, provenance, সীমা ও পরীক্ষার বিবরণ](docs/clean-urls-and-public-sources.md)।
+
 ## ফরমাল একাডেমিক ডিজাইন
 
 - হালকা reading canvas, নেভি–টিল রং, স্থানীয় **Hind Siliguri** বাংলা ফন্ট এবং একই SVG আইকন সেটে হোম ও ভেতরের ৩৭টি পেজ সাজানো। আগের সংরক্ষিত লাইট/ডার্ক পছন্দ বজায় থাকে; নতুন ব্যবহারকারীর ডিফল্ট লাইট।
@@ -46,17 +54,17 @@
 
 ## নতুন ভিডিও ও ICT টপিক MCQ
 
-- **[হাদির বিশেষ বক্তব্য](https://chugc.cc.cd/hadi-speech.html)** — ১ মিনিট ৫৫ সেকেন্ডের মূল ভিডিও, হোম থেকে লিংক; native player, নিজে চালানো, পোস্টার ও ডাউনলোড। উৎসে যাচাই করা subtitle/পূর্ণ transcript নেই—পেজে এই সীমা স্পষ্ট বলা আছে।
-- **[ICT: টপোলজি ও কেবল](https://chugc.cc.cd/ict-mcq-test.html)** — ২য় অধ্যায়ের একটি টপিকের **২৪টি AI-খসড়া প্রশ্ন ও ব্যাখ্যা**; শিক্ষকের যাচাই বাকি। ১০/২০/২৪টি নিয়ে offline/local test, ঐচ্ছিক ৪০ সেকেন্ড/প্রশ্ন, ৩ বার বাছাইয়ের পরে lock, নম্বর/ভুল/বাদ ও ব্যাখ্যা। সময়সীমা বন্ধ করা যায়; JavaScript না চললেও সব প্রশ্নের শিট পড়া যায়। নাম/ইমেইল লাগে না; উত্তর/নম্বর কোথাও পাঠানো বা সেভ করা হয় না, tracker-এর টিক বদলায় না।
+- **[হাদির বিশেষ বক্তব্য](https://chugc.cc.cd/hadi-speech/)** — ১ মিনিট ৫৫ সেকেন্ডের মূল ভিডিও, হোম থেকে লিংক; native player, নিজে চালানো, পোস্টার ও ডাউনলোড। উৎসে যাচাই করা subtitle/পূর্ণ transcript নেই—পেজে এই সীমা স্পষ্ট বলা আছে।
+- **[ICT: টপোলজি ও কেবল](https://chugc.cc.cd/ict-mcq-test/)** — ২য় অধ্যায়ের একটি টপিকের **২৪টি AI-খসড়া প্রশ্ন ও ব্যাখ্যা**; শিক্ষকের যাচাই বাকি। ১০/২০/২৪টি নিয়ে offline/local test, ঐচ্ছিক ৪০ সেকেন্ড/প্রশ্ন, ৩ বার বাছাইয়ের পরে lock, নম্বর/ভুল/বাদ ও ব্যাখ্যা। সময়সীমা বন্ধ করা যায়; JavaScript না চললেও সব প্রশ্নের শিট পড়া যায়। নাম/ইমেইল লাগে না; উত্তর/নম্বর কোথাও পাঠানো বা সেভ করা হয় না, tracker-এর টিক বদলায় না।
 - `Temp`-এর pinned `f7e5613` থেকে শুধু প্রাসঙ্গিক data/media আনা; online exam backend/analytics নয়। আগের বাংলা MCQ/playlist ও নিজস্ব feedback অপরিবর্তিত। `node scripts/ict-mcq.cjs [--check]` local bank ও HTML sheet তৈরি/যাচাই করে। [সূত্র, checksum, পরীক্ষা ও সীমা](docs/ict-topic-mcq.md)।
 - ৯ MB ভিডিওটি website-only; পেজ/পোস্টার/ICT test offline manifest-এ থাকলেও MP4 থাকে না। পরবর্তী Android/Full/Lite package থেকেও MP4 বাদ পড়ে; অ্যাপে প্রয়োজনে **মূল ভিডিও (GitHub)** বাইরের ব্রাউজারে খুলতে হবে। ইতিমধ্যে প্রকাশিত signed APK বা Full/Lite release বদলায় না; নতুন native package প্রকাশ করা হয়নি।
 
 ## পুরোনো কলেজ সাইটের তথ্য, গ্যালারি ও শিক্ষক-সূত্র
 
-- **[আর্কাইভের তথ্য](https://chugc.cc.cd/college-info.html#archive-info)** — ১৪ এপ্রিল ২০২৬-এর সংরক্ষিত পাতার EIIN/ঠিকানা, আলাদা পুরোনো যোগাযোগ এবং প্রকাশের তারিখসহ ঐতিহাসিক নোটিশের উল্লেখ। Capture date তথ্য হালনাগাদের তারিখ নয়; পুরোনো ফরমকে চালু আবেদন বলা হয় না। বইয়ের ইতিহাস/বর্তমান রাখা যোগাযোগ বদলানো হয়নি; পুরোনো `?page_id=167`-কে সঠিকভাবে ফলাফলের পৃষ্ঠা বলা হয়েছে।
-- **[ফটো গ্যালারি](https://chugc.cc.cd/college-info.html#photo-gallery)** — আগের ব্যবহারকারী-প্রদত্ত ক্যাম্পাসের লোকাল ছবি এবং আর্কাইভের ক্যাপশনসহ দুইটি পুরোনো ছবির উৎস। বাইরের ছবি শুধু নিজে বোতাম চাপলে লোড হয়; ১৫ সেকেন্ডে না এলে স্পষ্ট error ও মূল ছবির link থাকে। No-JS-তেও source link আছে। দূরের JPEG এই পরিবেশে নামানো/ছবি দেখে যাচাই করা যায়নি; fixture tests সত্যিকারের Wayback availability-এর প্রমাণ নয়। বাইরের ছবিগুলো offline bundle-এ নেই।
-- **[শিক্ষকতথ্যের উৎস](https://chugc.cc.cd/teachers.html#teacher-sources)** — আগের ১৪টি ছবিযুক্ত পরিচিতি, ফোন ও শিক্ষক পরিষদ অপরিবর্তিত। যাচাইকৃত teacher Facebook URL প্রতিষ্ঠা করা যায়নি, তাই কোনো অনুমানভিত্তিক profile/SDK/embed যোগ হয়নি; পুরোনো তালিকা আলাদা করে চিহ্নিত।
-- `data/college-archive.json` ও `node scripts/college-archive.cjs [--check]` তারিখসহ HTML তৈরি/যাচাই করে। ১২৩টি local offline resource; remote images/MP4 বাদ থাকে। বিস্তারিত [সূত্র, network/native সীমা ও পরীক্ষা](docs/college-archive-gallery.md)।
+- **[আর্কাইভের তথ্য](https://chugc.cc.cd/college-info/#archive-info)** — ১৪ এপ্রিল ২০২৬-এর সংরক্ষিত পাতার EIIN/ঠিকানা, আলাদা পুরোনো যোগাযোগ এবং প্রকাশের তারিখসহ ঐতিহাসিক নোটিশের উল্লেখ। Capture date তথ্য হালনাগাদের তারিখ নয়; পুরোনো ফরমকে চালু আবেদন বলা হয় না। বইয়ের ইতিহাস/বর্তমান রাখা যোগাযোগ বদলানো হয়নি; পুরোনো `?page_id=167`-কে সঠিকভাবে ফলাফলের পৃষ্ঠা বলা হয়েছে।
+- **[ফটো গ্যালারি](https://chugc.cc.cd/college-info/#photo-gallery)** — আগের ব্যবহারকারী-প্রদত্ত ক্যাম্পাসের লোকাল ছবি এবং আর্কাইভের ক্যাপশনসহ দুইটি পুরোনো ছবির উৎস। বাইরের ছবি শুধু নিজে বোতাম চাপলে লোড হয়; ১৫ সেকেন্ডে না এলে স্পষ্ট error ও মূল ছবির link থাকে। No-JS-তেও source link আছে। দূরের JPEG এই পরিবেশে নামানো/ছবি দেখে যাচাই করা যায়নি; fixture tests সত্যিকারের Wayback availability-এর প্রমাণ নয়। বাইরের ছবিগুলো offline bundle-এ নেই।
+- **[শিক্ষকতথ্যের উৎস](https://chugc.cc.cd/teachers/#teacher-sources)** — আগের ১৪টি ছবিযুক্ত পরিচিতি, ফোন ও শিক্ষক পরিষদ অপরিবর্তিত। যাচাইকৃত teacher Facebook URL প্রতিষ্ঠা করা যায়নি, তাই কোনো অনুমানভিত্তিক profile/SDK/embed যোগ হয়নি; পুরোনো তালিকা আলাদা করে চিহ্নিত।
+- `data/college-archive.json` ও `node scripts/college-archive.cjs [--check]` তারিখসহ HTML তৈরি/যাচাই করে। ১২৪টি local offline resource; remote images/MP4 বাদ থাকে। বিস্তারিত [সূত্র, network/native সীমা ও পরীক্ষা](docs/college-archive-gallery.md)।
 
 ## বাংলা ১ম পত্রের MCQ অনুশীলন
 
@@ -100,11 +108,11 @@ node scripts/offline-manifest.cjs site
 node --test tests/*.test.cjs
 ```
 
-`node scripts/site-shell.cjs --check` স্থানীয় আইকন সেট এবং `node scripts/site-navigation.cjs --check` ফাইল না বদলে নেভিগেশন/shared shell হালনাগাদ আছে কি না যাচাই করে। পরীক্ষা ও Pages deployment-এ এই যাচাই চলে। Generated HTML রিপোতেই থাকে, তাই শুধু `site/` সার্ভ করলেই সাইট চলে।
+`node scripts/site-shell.cjs --check` স্থানীয় আইকন সেট এবং `node scripts/site-navigation.cjs --check` ফাইল না বদলে নেভিগেশন/shared shell হালনাগাদ আছে কি না যাচাই করে। পরীক্ষা ও Pages deployment-এ এই যাচাই চলে। Flat/offline HTML রিপোতেই থাকে, তাই শুধু `site/` সার্ভ করলেই পুরোনো ফাইল-লিংকে সাইট চলে। পরিষ্কার directory route-সহ ওয়েব প্রিভিউয়ের জন্য `node scripts/web-routes.cjs --build .cache/clean-url-update/public-site` চালিয়ে ওই generated output সার্ভ করো; Pages deployment একই aliases flat offline manifest-এর পরে তৈরি করে।
 
-Browser পরীক্ষাগুলো: CI-তে Android presentation, web-linked, galaxy, text motion, তিন study routine, বাংলা MCQ, ICT MCQ, speech playback, college archive/gallery, desktop Lite ও accessibility—**১১টি suite** চলে। Primary axe-core 4.10.3 suite-এ **৩৭টি পেজে mobile/desktop ও light/dark মিলিয়ে ১৪৮টি audit**, সঙ্গে MCQ sheet, খোলা মেনু, storage fallback ও footer credits মিলিয়ে **১৬৪টি audit** থাকে। Default heading/landmark নিয়ম ও WCAG 2.2 target-size চালু; সব পেজে skip link, ৩২০/৭২০ px reflow, text spacing, প্রকৃত no-JS এবং tracker-storage fallback-ও পরীক্ষা হয়।
+Browser পরীক্ষাগুলো: CI-তে Android presentation, web-linked, galaxy, text motion, তিন study routine, বাংলা MCQ, ICT MCQ, speech playback, college archive/gallery, clean web routes, desktop Lite ও accessibility—**১২টি suite** চলে। Primary axe-core 4.10.3 suite-এ **৩৭টি পেজে mobile/desktop ও light/dark মিলিয়ে ১৪৮টি audit**, সঙ্গে MCQ sheet, খোলা মেনু, storage fallback ও footer credits মিলিয়ে **১৬৪টি audit** থাকে। Default heading/landmark নিয়ম ও WCAG 2.2 target-size চালু; সব পেজে skip link, ৩২০/৭২০ px reflow, text spacing, প্রকৃত no-JS এবং tracker-storage fallback-ও পরীক্ষা হয়।
 
-বাংলা MCQ-তে ১৭টি, study routines-এ ১৪টি, galaxy-তে ৮টি, ICT active/result state-এ ৮টি ও archive/gallery-তে ৮টি audit—primary suite-সহ সব মিলিয়ে **২১৯টি automated accessibility audit**। Speech suite আসল স্থানীয় MP4 চালানো ও play-এর আগে media request না হওয়া পরীক্ষা করে। এগুলো পূর্ণ manual accessibility certification নয়; ভিডিওর যাচাই করা caption/transcript এখনো নেই এবং gradient/photo-র inconclusive ফলের আলাদা review দরকার। [Accessibility review ও সীমাবদ্ধতা](docs/accessibility-review.md) দেখুন। CI pull request ও push-এ test-only Playwright/axe দিয়ে port 8765-এর static site পরীক্ষা করে; কোনো production feedback/test submission লাগে না।
+বাংলা MCQ-তে ১৭টি, study routines-এ ১৪টি, galaxy-তে ৮টি, ICT active/result state-এ ৮টি ও archive/gallery-তে ৮টি এবং clean web routes/নতুন বোর্ড-সূত্রে ৮টি audit—primary suite-সহ সব মিলিয়ে **২২৭টি automated accessibility audit**। Speech suite আসল স্থানীয় MP4 চালানো ও play-এর আগে media request না হওয়া পরীক্ষা করে। এগুলো পূর্ণ manual accessibility certification নয়; ভিডিওর যাচাই করা caption/transcript এখনো নেই এবং gradient/photo-র inconclusive ফলের আলাদা review দরকার। [Accessibility review ও সীমাবদ্ধতা](docs/accessibility-review.md) দেখুন। CI pull request ও push-এ test-only Playwright/axe দিয়ে port 8765-এর static site পরীক্ষা করে; কোনো production feedback/test submission লাগে না।
 
 
 ## ফিচারসমূহ
@@ -146,8 +154,12 @@ Browser পরীক্ষাগুলো: CI-তে Android presentation, web-l
 ## লোকাল প্রিভিউ
 
 ```bash
-cd site && python3 -m http.server 8000
-# http://localhost:8000
+python3 -m http.server 8000 --bind 0.0.0.0 --directory site
+# Flat/native-compatible preview: http://localhost:8000
+
+node scripts/web-routes.cjs --build .cache/clean-url-update/public-site
+python3 -m http.server 8766 --bind 0.0.0.0 --directory .cache/clean-url-update/public-site
+# Clean-route preview: http://localhost:8766/teachers/
 ```
 
 ## স্টাডি সাইটের লোগো
@@ -160,7 +172,7 @@ cd site && python3 -m http.server 8000
 
 ## CHUGC Study Portal — Android, Windows ও Linux
 
-এই সাইটের **নিজস্ব** অ্যাপের ডাউনলোড: https://chugc.cc.cd/android-app.html । **প্রধান Android download** এখন [release-signed beta.2](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2-android-signed): non-debuggable APK, public signer certificate, SHA-256 checksum ও source/build provenance-সহ। Windows x64 installer ও Linux x64 AppImage আগের [Full beta.2 release](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2)-এই আছে; পুরোনো debug Android ও Full/Lite beta.1/beta.2 tags/assets/hashes অপরিবর্তিত। পুরোনো Temp app-এর লিংক নয়। বিস্তারিত: [Application releases](docs/application-releases.md), [signed Android release notes](docs/android-signed-release-notes.md)।
+এই সাইটের **নিজস্ব** অ্যাপের ডাউনলোড: https://chugc.cc.cd/android-app/ । **প্রধান Android download** এখন [release-signed beta.2](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2-android-signed): non-debuggable APK, public signer certificate, SHA-256 checksum ও source/build provenance-সহ। Windows x64 installer ও Linux x64 AppImage আগের [Full beta.2 release](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2)-এই আছে; পুরোনো debug Android ও Full/Lite beta.1/beta.2 tags/assets/hashes অপরিবর্তিত। পুরোনো Temp app-এর লিংক নয়। বিস্তারিত: [Application releases](docs/application-releases.md), [signed Android release notes](docs/android-signed-release-notes.md)।
 
 ### Android অ্যাপ
 
@@ -207,7 +219,7 @@ CI-তে আলাদা temporary self-signed certificate দিয়ে sign
 
 ### ছোট system-library Lite অ্যাপ (আলাদা beta)
 
-পূর্ণ অ্যাপের পাশাপাশি **CHUGC Study Portal Lite 1.0.0-beta.2**: [নিজস্ব Lite release](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.2), [ডাউনলোড ও dependency](https://chugc.cc.cd/android-app.html#lite-download)। নতুন feedback-সহ beta.2 যোগ হয়েছে; আগের Full ও Lite beta.1 release/tag/bytes অপরিবর্তিত। Lite-এ Chromium/Electron বা ব্যক্তিগত framework runtime bundle হয় না; archive ছোট হলেও missing system dependency download ও install space বড় হতে পারে। RAM কম হওয়ার নিশ্চয়তা নয়।
+পূর্ণ অ্যাপের পাশাপাশি **CHUGC Study Portal Lite 1.0.0-beta.2**: [নিজস্ব Lite release](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.2), [ডাউনলোড ও dependency](https://chugc.cc.cd/android-app/#lite-download)। নতুন feedback-সহ beta.2 যোগ হয়েছে; আগের Full ও Lite beta.1 release/tag/bytes অপরিবর্তিত। Lite-এ Chromium/Electron বা ব্যক্তিগত framework runtime bundle হয় না; archive ছোট হলেও missing system dependency download ও install space বড় হতে পারে। RAM কম হওয়ার নিশ্চয়তা নয়।
 
 - **Windows 10 1903+ / Windows 11 x64:** OS-এর .NET Framework 4.8+ ও shared Edge WebView2 Runtime। .NET 10 Desktop Runtime লাগে না। WebView2 অনুপস্থিত হলে আলাদা official install প্রয়োজন। ZIP পুরো extract করে `CHUGC-Study-Portal-Lite.exe` চালান। Unsigned beta/SmartScreen সতর্কতা প্রযোজ্য। Virtual-host mapping থেকে স্থানীয় snapshot চলে; Windows-এ HTTP server/admin access লাগে না।
 - **Ubuntu 24.04 / Debian 12+ compatible .deb:** Python 3.9+, PyGObject, GTK 3 ও WebKitGTK 4.1 (2.40+)। Ubuntu 24.04 x86_64-এ installed-app GUI পরীক্ষা; `Architecture: all` সব distro/CPU পরীক্ষার দাবি নয়। `sudo apt install ./CHUGC-Study-Portal-Lite-1.0.0-beta.2-linux.deb` missing dependency resolve করবে। শুধু public bundled files-এর server `127.0.0.1:19829`-এ; port occupied হলে startup বন্ধ হয়। Root বা sandbox-disable দরকার নেই।

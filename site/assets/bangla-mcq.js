@@ -117,7 +117,9 @@
       const options = node('ol', undefined, 'mcq-review-options');
       q.options.forEach((o,i) => options.append(node('li', core.letters[i] + '. ' + o)));
       body.append(options, node('p', q.explanation), node('p', core.originLabel(q.origin) + ' · ' + q.id + ' · ' + core.referenceText(bank,q), 'mcq-question-meta'));
-      const report = node('a', 'এই প্রশ্নে সমস্যা জানাও ↗'); report.href = 'feedback.html'; report.className = 'mcq-text-button';
+      // Reuse the static footer destination: flat offline apps and generated clean web routes agree.
+      const feedback = document.querySelector('footer a[href="feedback.html"], footer a[href="/feedback/"]');
+      const report = node('a', 'এই প্রশ্নে সমস্যা জানাও ↗'); report.href = feedback ? feedback.href : 'feedback.html'; report.className = 'mcq-text-button';
       body.append(report); detail.append(summary,body); review.append(detail);
     });
   }

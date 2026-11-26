@@ -133,7 +133,7 @@ test('Bangla page has one in-page quiz and the exact user playlist, not a search
   assert.match(main,/সম্পূর্ণ বিষয়ের ওয়ান শট ক্লাস/);
   assert.ok(main.indexOf('id="bangla-mcq"')<main.indexOf('data-subject="bangla"'));
   assert.ok(main.includes('id="mcq-open" aria-controls="mcq-app" hidden'));
-  for(const [asset,version] of [['mcq-core.js',1],['bangla-mcq-bank.js',1],['bangla-mcq.js',2]]) assert.equal((html.match(new RegExp(`src="assets/${asset.replace('.','\\.')}\\?v=${version}"`,'g'))||[]).length,1);
+  for(const [asset,version] of [['mcq-core.js',1],['bangla-mcq-bank.js',1],['bangla-mcq.js',3]]) assert.equal((html.match(new RegExp(`src="assets/${asset.replace('.','\\.')}\\?v=${version}"`,'g'))||[]).length,1);
   const js=read('site/assets/bangla-mcq.js');
   assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|sessionStorage|innerHTML|eval\(/);
   assert.doesNotMatch(js,/\.replaceChildren\(/, 'older Android WebViews must render and submit the quiz too');

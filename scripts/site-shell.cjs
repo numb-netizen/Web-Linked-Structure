@@ -109,6 +109,14 @@ function renderGalaxyControl() {
 }
 function withShell(id, html) {
   let next = html.replace(/<nav>[\s\S]*?<\/nav>/, renderHeader(id)).replace(/<footer>[\s\S]*?<\/footer>/, renderFooter());
+  if (Object.hasOwn(require('./site-graph.cjs').pages, id)) {
+    const {SITE_ORIGIN, publicPath} = require('./site-config.cjs');
+    const canonical = SITE_ORIGIN + publicPath(id + '.html');
+    next = next.replace(/<link rel="canonical" href="[^"]+">/, `<link rel="canonical" href="${canonical}">`);
+    next = next.replace(/<meta property="og:url" content="[^"]+">/, `<meta property="og:url" content="${canonical}">`);
+    next = next.replace(/\n?<script src="assets\/web-routes\.js[^"<>]*"><\/script>/g, '');
+    next = next.replace(/(<script src="assets\/app-context\.js[^"<>]*"><\/script>)/, '$1\n<script src="assets/web-routes.js?v=1"></script>');
+  }
   next = next.replace(/\n?<!-- GALAXY CONTROL:START -->[\s\S]*?<!-- GALAXY CONTROL:END -->\n?/g, '\n');
   next = next.replace(/<body(?:\s+data-page="[^"]+")?>/, `<body data-page="${id}">`);
   next = next.replace(/\n?<a class="skip-link"[^>]*>[^<]*<\/a>/g, '');

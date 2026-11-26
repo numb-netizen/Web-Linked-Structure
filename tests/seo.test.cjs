@@ -8,7 +8,7 @@ const base = 'https://chugc.cc.cd';
 const read = name => fs.readFileSync(path.join(site,name),'utf8');
 const meta = (html, name) => [...html.matchAll(new RegExp(`<meta\\s+(?:name|property)="${name}"\\s+content="([^"]*)"\\s*>`, 'gi'))].map(m=>m[1]);
 const pages = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
-function filename(url) { return url.pathname === '/' ? 'index.html' : url.pathname.slice(1); }
+function filename(url) { return require('../scripts/site-config.cjs').sourceFileFor(url.pathname); }
 
 test('every sitemap page has a unique title, description, matching canonical and share metadata', () => {
   const titles = new Set(), descriptions = new Set();
