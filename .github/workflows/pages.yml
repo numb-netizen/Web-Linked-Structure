@@ -41,8 +41,14 @@ jobs:
           node scripts/site-navigation.cjs --check
       - name: Generate public sitemap
         run: node scripts/generate-sitemap.cjs --lastmod
+      - name: Check dated public sources and clean URL metadata
+        run: |
+          node scripts/college-public-sources.cjs --check
+          node scripts/web-routes.cjs --check
       - name: Generate offline update manifest
         run: node scripts/offline-manifest.cjs site
+      - name: Add real clean directory routes without changing the native flat snapshot
+        run: node scripts/web-routes.cjs --in-place site
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site

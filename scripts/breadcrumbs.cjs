@@ -6,11 +6,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const {SITE_ORIGIN: BASE} = require('./site-config.cjs');
+const {SITE_ORIGIN: BASE, publicPath, sourceFileFor} = require('./site-config.cjs');
 const SITE = path.resolve(__dirname, '..', 'site');
 const LD = /\n?<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"BreadcrumbList"[^<]*<\/script>/;
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-const abs = href => BASE + '/' + (href === 'index.html' ? '' : href);
+const abs = href => BASE + publicPath(href);
 
 function crumbsOf(html, file) {
   const block = /<div class="crumbs">([\s\S]*?)<\/div>/.exec(html);
@@ -36,7 +36,7 @@ function withBreadcrumbs(html, file) {
 
 function sitemapFiles(root = SITE) {
   return [...fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
-    .map(m => new URL(m[1]).pathname.slice(1) || 'index.html');
+    .map(m => sourceFileFor(new URL(m[1]).pathname));
 }
 
 if (require.main === module) {
