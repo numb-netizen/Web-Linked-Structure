@@ -42,6 +42,12 @@ async function audit(page,label){
   const violations=await page.evaluate(async()=> (await axe.run(document,{rules:{'target-size':{enabled:true}}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})));
   assert.deepEqual(violations,[],label);audits++;
 }
+async function closeContext(context){
+  // Forwarded subresource callbacks can outlive a navigation. Drain them before disposal;
+  // do not hide genuine request failures with ignoreErrors or a blanket catch.
+  await context.unrouteAll({behavior:'wait'});
+  await context.close();
+}
 async function setup(browser,{javaScriptEnabled=true,width=320,origin=SITE_ORIGIN,ua,missingScript=false,blockedStorage=false,webView2=false}={}){
   const context=await browser.newContext({javaScriptEnabled,viewport:{width,height:1000},reducedMotion:'reduce',...(ua?{userAgent:ua}:{})});
   const unknown=[],failures=[],media=[],externalImages=[],errors=[];
@@ -165,7 +171,7 @@ function quiet(result){
         assert.equal(await page.evaluate(()=>localStorage.getItem('hsc2027:ict:1')),'1');
         assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated:clean-test')),'keep');
       }
-      quiet(result);await context.close();
+      await closeContext(context);quiet(result);
       console.log(`PASS all 33 clean directories: direct HTTP, refresh, static clean links, assets and ${javaScriptEnabled?'legacy redirects/progress/tabs/quiz/report/gallery':'genuine no-JS fragments/tables and old-link fallback'}`);
     }
     for(const width of [320,1440])for(const theme of ['light','dark']){
@@ -177,7 +183,7 @@ function quiet(result){
         await page.addStyleTag({content:'*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}'});
         assert.equal(await fits(page),true,'new source sections also reflow with enlarged text spacing');
       }
-      quiet(result);await context.close();
+      await closeContext(context);quiet(result);
     }
     for(const mode of ['missing-script','blocked-storage','native-android','native-public','windows-lite','local-preview']){
       const native=mode.startsWith('native-'),origin=mode==='native-android'?'https://hsc2027.de5.net':mode==='local-preview'?localBase:SITE_ORIGIN;
@@ -197,10 +203,11 @@ function quiet(result){
           assert.equal(await page.locator('.page-connections a[data-page="college-info"]').getAttribute('href'),'/college-info/');
         }
       }
-      quiet(result);await context.close();
+      await closeContext(context);quiet(result);
     }
     console.log(`Clean URL browser checks passed: real directory files, all-page direct/refresh/no-JS, all 34 legacy bookmarks/query/hash, canonical/share URLs, same-origin tracker continuity, routine keyboard/Back/Forward, local quiz/report/gallery, missing JS/storage, Android stable/public, same-origin Windows Lite/WebView2 and localhost exclusions; ${audits} default axe + target-size audits. Public origin was locally intercepted; no live service, social account, feedback or student-data request sent.`);
   }finally{
-    if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));fs.rmSync(temp,{recursive:true,force:true});
+    if(browser){for(const context of browser.contexts())await closeContext(context);await browser.close();}
+    await new Promise(resolve=>server.close(resolve));fs.rmSync(temp,{recursive:true,force:true});
   }
 })().catch(error=>{console.error(error);process.exitCode=1;});

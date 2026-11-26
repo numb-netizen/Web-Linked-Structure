@@ -45,7 +45,7 @@ const windows = fs.readFileSync(path.resolve(__dirname,'../desktop-lite/windows/
         assert.deepEqual(external, ['https://cciwbmtmlrlgpgewiaqk.supabase.co/functions/v1/study-feedback/submit'],
           'only the intentional offline feedback probe was attempted, intercepted and aborted; no production submission');
         console.log(`PASS ${platform} shared native Lite smoke expressions; process restart = ${restart}; unchanged flat URLs/origin`);
-      } finally { await context.close(); }
+      } finally { await context.unrouteAll({behavior:'wait'}); await context.close(); }
     }
   } finally { fs.rmSync(profile, {recursive: true, force: true}); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
