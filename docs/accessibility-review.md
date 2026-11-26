@@ -64,7 +64,7 @@ Set `CHROME_PATH` if Chrome is not at `/usr/bin/google-chrome`. Run the other el
 
 ## Clean web routes and dated board-source additions
 
-The 33 real directory indexes receive direct/refresh tests with JavaScript enabled and disabled; static asset URLs, skip/source fragments, query strings, routine tabs/Back/Forward and tracker continuity are exercised separately from the flat source-page matrix. The eight new audits cover the two dated source sections in both themes at 320/1440 px. Legacy `.html` content and optional-script/storage-failure paths remain readable. Tests intercept the public origin to a local HTTP server; they do not certify deployment, Facebook identity, source freshness or real archive-image availability. [Routing and source review](clean-urls-and-public-sources.md).
+The 33 real directory indexes receive direct/refresh tests with JavaScript enabled and disabled; static asset URLs, skip/source fragments, query strings, routine tabs/Back/Forward and tracker continuity are exercised separately from the flat source-page matrix. The eight new audits cover the two dated source sections in both themes at 320/1440 px. Legacy `.html` content and optional-script/storage-failure paths remain readable. Windows Lite's same-as-public virtual origin is separately tested with its existing WebView2 surface and through packaged-app CI, without enabling messaging or changing storage. Tests intercept the public origin to a local HTTP server; they do not certify deployment, Facebook identity, source freshness or real archive-image availability. [Routing and source review](clean-urls-and-public-sources.md).
 
 ## New video and ICT topic
 

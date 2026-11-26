@@ -11,12 +11,13 @@ const {SITE_ORIGIN,publicPath,sourceFileFor}=require('../scripts/site-config.cjs
 const root=path.resolve(__dirname,'..'),site=path.join(root,'site');
 const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'chugc-web-routes-'));
 after(()=>fs.rmSync(temporary,{recursive:true,force:true}));
-function run(href,{ua='Browser',links=[],readyState='complete'}={}) {
+function run(href,{ua='Browser',links=[],readyState='complete',webview=false}={}) {
   const url=new URL(href),redirects=[],events=[];
   const location={origin:url.origin,pathname:url.pathname,search:url.search,hash:url.hash,replace:to=>redirects.push(to)};
   const anchors=links.map(x=>({href:x.href,download:!!x.download,getAttribute(){return this.href;},setAttribute(k,v){assert.equal(k,'href');this.href=v;},hasAttribute(k){return k==='download'&&this.download;}}));
   const document={baseURI:href,readyState,querySelectorAll(){return anchors;},addEventListener:(e,fn)=>events.push([e,fn])};
   const window={location};Object.defineProperty(window,'localStorage',{get(){throw Error('must not read storage');}});
+  if(webview)window.chrome={webview:{postMessage(){throw Error('must not call the disabled native bridge');}}};
   vm.runInNewContext(routes.runtime(),{window,document,navigator:{userAgent:ua},URL});
   return {redirects,anchors,events};
 }
@@ -35,6 +36,15 @@ test('source metadata/runtime is deterministic; private/native/file/localhost or
   assert.doesNotMatch(js,/fetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie|history\.|preventDefault|setInterval|MutationObserver/);
   for(const href of ['https://hsc2027.de5.net/teachers.html#teacher-math','hscapp://site/teachers.html','file:///site/teachers.html','http://127.0.0.1:8765/teachers.html','https://chugc.bond/teachers.html','https://chugc.cc.cd.evil.example/teachers.html','http://chugc.cc.cd/teachers.html'])assert.deepEqual(run(href).redirects,[],href);
   assert.deepEqual(run(SITE_ORIGIN+'/teachers.html',{ua:'Mozilla/5.0 HSC2027App/1.0'}).redirects,[]);
+});
+
+test('Windows Lite shares the public origin but WebView2 must never redirect or rewrite native links',()=>{
+  const native=fs.readFileSync(path.join(root,'desktop-lite/windows/Program.cs'),'utf8');
+  assert.ok(native.includes(`public const string Origin = "${SITE_ORIGIN}/"`));
+  assert.ok(native.includes('core.Settings.IsWebMessageEnabled = false;'));
+  const result=run(SITE_ORIGIN+'/teachers.html?local=1#teacher-history-one',{webview:true,links:[{href:'tracker.html#track-physics'}]});
+  assert.deepEqual(result.redirects,[]);assert.deepEqual(result.events,[]);assert.equal(result.anchors[0].href,'tracker.html#track-physics');
+  const home=run(SITE_ORIGIN+'/',{webview:true,links:[{href:'teachers.html'}]});assert.equal(home.anchors[0].href,'teachers.html');
 });
 
 test('old .html and index bookmarks navigate to real clean URLs with identical query/hash, never a fake address bar',()=>{

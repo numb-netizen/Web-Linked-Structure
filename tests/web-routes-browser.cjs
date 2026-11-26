@@ -42,7 +42,7 @@ async function audit(page,label){
   const violations=await page.evaluate(async()=> (await axe.run(document,{rules:{'target-size':{enabled:true}}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})));
   assert.deepEqual(violations,[],label);audits++;
 }
-async function setup(browser,{javaScriptEnabled=true,width=320,origin=SITE_ORIGIN,ua,missingScript=false,blockedStorage=false}={}){
+async function setup(browser,{javaScriptEnabled=true,width=320,origin=SITE_ORIGIN,ua,missingScript=false,blockedStorage=false,webView2=false}={}){
   const context=await browser.newContext({javaScriptEnabled,viewport:{width,height:1000},reducedMotion:'reduce',...(ua?{userAgent:ua}:{})});
   const unknown=[],failures=[],media=[],externalImages=[],errors=[];
   await context.route('**/*',async route=>{
@@ -59,6 +59,10 @@ async function setup(browser,{javaScriptEnabled=true,width=320,origin=SITE_ORIGI
       externalImages.push(url.href);return route.fulfill({status:200,contentType:'image/webp',body:fixture});
     }
     unknown.push(url.href);return route.abort();
+  });
+  if(webView2)await context.addInitScript(()=>{
+    const chrome=window.chrome||(window.chrome={});
+    Object.defineProperty(chrome,'webview',{value:{postMessage(){throw Error('WebView2 messaging remains disabled');}},configurable:true});
   });
   if(blockedStorage)await context.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('storage blocked');}}));
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
@@ -175,9 +179,9 @@ function quiet(result){
       }
       quiet(result);await context.close();
     }
-    for(const mode of ['missing-script','blocked-storage','native-android','native-public','local-preview']){
+    for(const mode of ['missing-script','blocked-storage','native-android','native-public','windows-lite','local-preview']){
       const native=mode.startsWith('native-'),origin=mode==='native-android'?'https://hsc2027.de5.net':mode==='local-preview'?localBase:SITE_ORIGIN;
-      const result=await setup(browser,{origin,missingScript:mode==='missing-script',blockedStorage:mode==='blocked-storage',...(native?{ua:'Mozilla/5.0 HSC2027App/1.0'}:{})}),{context,page}=result;
+      const result=await setup(browser,{origin,missingScript:mode==='missing-script',blockedStorage:mode==='blocked-storage',webView2:mode==='windows-lite',...(native?{ua:'Mozilla/5.0 HSC2027App/1.0'}:{})}),{context,page}=result;
       const flat=origin+'/physics.html?native=keep#main-content';
       if(mode==='blocked-storage'){
         await page.goto(SITE_ORIGIN+'/physics/?entry=blocked#main-content');
@@ -195,7 +199,7 @@ function quiet(result){
       }
       quiet(result);await context.close();
     }
-    console.log(`Clean URL browser checks passed: real directory files, all-page direct/refresh/no-JS, all 34 legacy bookmarks/query/hash, canonical/share URLs, same-origin tracker continuity, routine keyboard/Back/Forward, local quiz/report/gallery, missing JS/storage, Android stable/public and localhost exclusions; ${audits} default axe + target-size audits. Public origin was locally intercepted; no live service, social account, feedback or student-data request sent.`);
+    console.log(`Clean URL browser checks passed: real directory files, all-page direct/refresh/no-JS, all 34 legacy bookmarks/query/hash, canonical/share URLs, same-origin tracker continuity, routine keyboard/Back/Forward, local quiz/report/gallery, missing JS/storage, Android stable/public, same-origin Windows Lite/WebView2 and localhost exclusions; ${audits} default axe + target-size audits. Public origin was locally intercepted; no live service, social account, feedback or student-data request sent.`);
   }finally{
     if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));fs.rmSync(temp,{recursive:true,force:true});
   }
