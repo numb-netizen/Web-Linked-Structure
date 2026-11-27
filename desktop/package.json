@@ -3,7 +3,8 @@
   "version": "1.0.0-beta.3",
   "description": "CHUGC Study Portal — the chugc.cc.cd offline study companion for Windows and Linux",
   "author": "CHUGC Study Portal contributors",
-  "license": "GPL-3.0-or-later",
+  "license": "UNLICENSED",
+  "private": true,
   "homepage": "https://chugc.cc.cd/",
   "main": "main.cjs",
   "scripts": {
@@ -39,7 +40,15 @@
       },
       {
         "from": "../LICENSE",
-        "to": "LICENSE-GPL-3.0.txt"
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../THIRD-PARTY-NOTICES.txt",
+        "to": "THIRD-PARTY-NOTICES.txt"
+      },
+      {
+        "from": "../LICENSES/AGPL-3.0-legacy.txt",
+        "to": "LICENSE-AGPL-3.0-legacy.txt"
       },
       {
         "from": "../tests/fixtures/feedback-smoke.js",

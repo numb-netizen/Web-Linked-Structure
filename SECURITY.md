@@ -1,5 +1,7 @@
 # নিরাপত্তা নীতি / Security policy
 
+ব্যবহার ও পুনঃব্যবহারের শর্ত [LICENSE](LICENSE)-এ; third-party ও আগের লাইসেন্সের অধিকার [অক্ষত](THIRD-PARTY-NOTICES.txt)। ব্যবহারনীতি নিজে নিরাপত্তা পরীক্ষা, অন্যের ডেটা দেখা বা অনুমতিহীন সিস্টেমে প্রবেশের অনুমতি নয়। এই নীতিমালা কোনো private-report setting বা feedback backend বদলায় না।
+
 ## কোন সংস্করণ নিয়ে রিপোর্ট করবেন
 
 এই সংগ্রহস্থলের সর্বশেষ `main` শাখা ও প্রকাশিত ওয়েবসাইট, এবং সর্বশেষ প্রকাশিত Android ও desktop beta-তে নিরাপত্তাজনিত সমস্যা জানাতে পারেন। পুরোনো বা পরিবর্তিত third-party build-এর জন্য সমাধান নিশ্চিত নয়। অ্যাপগুলো পরীক্ষামূলক; প্রধান [Android release-signed beta](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2-android-signed) non-debuggable ও স্থায়ী maintainer key দিয়ে signed, কিন্তু archive-এর Android beta.1/beta.2 debug APK-গুলো debug-signed/debuggable। Windows Full/Lite এখনো unsigned; Linux-এ এই Android signature প্রযোজ্য নয়। শুধু বিশ্বস্ত release থেকে ডাউনলোড করে checksum ও Android signer fingerprint যাচাই করুন; signed beta Play Store certification বা warning-মুক্তির নিশ্চয়তা নয়। [Public signer/hash/provenance](docs/android-signed-release-notes.md)।

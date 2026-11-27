@@ -58,4 +58,4 @@ App data মুছলে/Android app uninstall করলে স্থানী�
 - Source commit: `{{SOURCE_SHA}}`
 - Build workflow: {{RUN_URL}}
 - Release: {{RELEASE_URL}}
-- License: GPL-3.0-or-later; bundled assets/dependencies-এর আলাদা license-ও প্রযোজ্য।
+- ব্যবহারনীতি: [এই build-এর source-এর LICENSE](https://github.com/numb-netizen/Web-Linked-Structure/blob/{{SOURCE_SHA}}/LICENSE)—প্রয়োজনীয় স্বত্ব ও অনুমোদন থাকা নতুন নিজস্ব অংশে অনুমতিনির্ভর/সর্বস্বত্ব সংরক্ষিত নীতি। আগের AGPL/GPL অধিকার, অনুমতি নেই এমন inherited material ও third-party-র নিজস্ব শর্ত অক্ষত; পুরো mixed source tree-কে proprietary বলা হচ্ছে না। Bundled `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, `LICENSE-AGPL-3.0-legacy.txt` এবং in-app offline ব্যবহার/লাইসেন্স পৃষ্ঠা দেখুন। পুরোনো release বা pre-policy beta.3 artifact-এর সঙ্গে দেওয়া লাইসেন্স এই template পরিবর্তনে বদলায় না।

@@ -7,6 +7,7 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const {makeManifest} = require('./offline-manifest.cjs');
+const {checkPolicy, packageNotices} = require('./license-policy.cjs');
 const config = require('../data/lite-release.json');
 const downloads = require('./app-downloads.cjs');
 const publishedLite = downloads.published.lite;
@@ -18,6 +19,7 @@ const downloadUrl = file => `https://github.com/${config.repository}/releases/do
 const checks = JSON.parse(read('desktop-lite/smoke-checks.json')).map(item => item.name);
 
 function checkConfiguration() {
+  checkPolicy();
   assert.equal(config.productName, 'CHUGC Study Portal Lite');
   assert.match(config.version, /^\d+\.\d+\.\d+-beta\.\d+$/);
   assert.equal(config.tag, `study-portal-lite-v${config.version}`);
@@ -77,7 +79,7 @@ function verifyWindowsTree(directory) {
   const files = walk(directory);
   const main = config.windows.assemblyName + '.exe';
   for (const file of [main, 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WEBVIEW2-SDK-LICENSE.txt',
-    'START-HERE.txt', 'smoke-checks.json', 'feedback-smoke.js', 'LICENSE-GPL-3.0.txt']) assert.ok(files.includes(file), file);
+    'START-HERE.txt', 'smoke-checks.json', 'feedback-smoke.js', ...packageNotices.map(notice => notice.file)]) assert.ok(files.includes(file), file);
   assert.ok(files.some(file => file.endsWith('WebView2Loader.dll')), 'WebView2 SDK loader required, not the browser runtime');
   const pe = fs.readFileSync(path.join(directory, main));
   assert.equal(pe.subarray(0, 2).toString(), 'MZ');
@@ -87,7 +89,7 @@ function verifyWindowsTree(directory) {
   assert.ok(fs.statSync(path.join(directory, 'WEBVIEW2-SDK-LICENSE.txt')).size > 200);
   const forbidden = /(^|\/)(?:chrome|msedge|msedgewebview2|electron|hostfxr|hostpolicy|coreclr)(?:[.\/-]|$)|\.runtimeconfig\.json$|v8_context_snapshot|icudtl\.dat/i;
   const adapters = /^(?:Microsoft\.Web\.WebView2\.(?:Core|WinForms)\.dll|WebView2Loader\.dll)$/;
-  const documents = new Set([main, main + '.config', 'WEBVIEW2-SDK-LICENSE.txt', 'START-HERE.txt', 'smoke-checks.json', 'feedback-smoke.js', 'LICENSE-GPL-3.0.txt']);
+  const documents = new Set([main, main + '.config', 'WEBVIEW2-SDK-LICENSE.txt', 'START-HERE.txt', 'smoke-checks.json', 'feedback-smoke.js', ...packageNotices.map(notice => notice.file)]);
   for (const file of files) {
     assert.doesNotMatch(file, forbidden, 'Lite must not redistribute a browser/.NET runtime');
     assert.ok(file.startsWith('site/') || documents.has(file) || adapters.test(file), 'unexpected Windows payload: ' + file);
@@ -96,7 +98,7 @@ function verifyWindowsTree(directory) {
   sameFile(path.join(directory, 'smoke-checks.json'), 'desktop-lite/smoke-checks.json');
   sameFile(path.join(directory, 'feedback-smoke.js'), 'tests/fixtures/feedback-smoke.js');
   sameFile(path.join(directory, 'START-HERE.txt'), 'desktop-lite/START-HERE.txt');
-  sameFile(path.join(directory, 'LICENSE-GPL-3.0.txt'), 'LICENSE');
+  for (const notice of packageNotices) sameFile(path.join(directory, notice.file), notice.source);
   return files.length;
 }
 function verifyWindowsArchive(file) {
@@ -127,7 +129,7 @@ function verifyLinuxPackage(file) {
     sameFile(path.join(app, 'smoke-checks.json'), 'desktop-lite/smoke-checks.json');
     sameFile(path.join(app, 'feedback-smoke.js'), 'tests/fixtures/feedback-smoke.js');
     sameFile(path.join(payload, 'usr/share/doc', pkg, 'START-HERE.txt'), 'desktop-lite/START-HERE.txt');
-    sameFile(path.join(payload, 'usr/share/doc', pkg, 'copyright'), 'LICENSE');
+    for (const notice of packageNotices) sameFile(path.join(payload, 'usr/share/doc', pkg, notice.source === 'LICENSE' ? 'copyright' : notice.file), notice.source);
     assert.equal(fs.readlinkSync(path.join(payload, 'usr/bin', pkg)), `/opt/${pkg}/hsc-lite.py`);
     assert.match(fs.readFileSync(path.join(payload, 'usr/share/applications', pkg + '.desktop'), 'utf8'), new RegExp(`^Exec=${pkg}$`, 'm'));
   } finally { fs.rmSync(temp, {recursive: true, force: true}); }

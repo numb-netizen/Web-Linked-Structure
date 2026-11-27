@@ -8,6 +8,7 @@ const {execFileSync} = require('node:child_process');
 const lite = require('../scripts/lite-release.cjs');
 const full = require('../scripts/app-release.cjs');
 const downloads = require('../scripts/app-downloads.cjs');
+const {packageNotices} = require('../scripts/license-policy.cjs');
 const root = path.join(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const context = {sourceSha: 'c'.repeat(40), repository: lite.config.repository,
@@ -98,7 +99,7 @@ function fixture() {
   fs.cpSync(path.join(root, 'site'), path.join(windows, 'site'), {recursive: true, filter: source => !source.endsWith('.mp4')});
   for (const file of ['smoke-checks.json', 'START-HERE.txt']) fs.copyFileSync(path.join(root, 'desktop-lite', file), path.join(windows, file));
   fs.copyFileSync(path.join(root, 'tests/fixtures/feedback-smoke.js'), path.join(windows, 'feedback-smoke.js'));
-  fs.copyFileSync(path.join(root, 'LICENSE'), path.join(windows, 'LICENSE-GPL-3.0.txt'));
+  for (const notice of packageNotices) fs.copyFileSync(path.join(root, notice.source), path.join(windows, notice.file));
   for (const file of ['Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll']) fs.writeFileSync(path.join(windows, file), 'TEST FIXTURE');
   fs.writeFileSync(path.join(windows, 'WEBVIEW2-SDK-LICENSE.txt'), 'TEST FIXTURE ONLY '.repeat(30));
   const pe = Buffer.alloc(1024); pe.write('MZ'); pe.writeUInt32LE(128, 0x3c); pe.write('PE\0\0', 128); pe.writeUInt16LE(0x8664, 132);
@@ -161,6 +162,19 @@ test('release preparation refuses mixed sources/runs, extra files, changed packa
     fs.unlinkSync(path.join(f.release, 'private.pfx'));
     fs.writeFileSync(path.join(f.release, lite.config.windows.file), 'not a ZIP');
     await assert.rejects(lite.prepareRelease(f.release, context), /size budget/);
+    for (const notice of packageNotices) {
+      const target = path.join(f.windows, notice.file), original = fs.readFileSync(target);
+      fs.appendFileSync(target, '\nAltered notice test fixture.\n');
+      assert.throws(() => lite.verifyWindowsTree(f.windows), /exact tested source required/, notice.file + ': no notice drift');
+      fs.writeFileSync(target, original);
+      fs.unlinkSync(target);
+      assert.throws(() => lite.verifyWindowsTree(f.windows), new RegExp(notice.file.replaceAll('.', '\\.')), notice.file + ': no missing notices');
+      fs.writeFileSync(target, original);
+    }
+    const staleLicense = path.join(f.windows, 'LICENSE-GPL-3.0.txt');
+    fs.writeFileSync(staleLicense, 'Do not label the custom policy GPL.');
+    assert.throws(() => lite.verifyWindowsTree(f.windows), /unexpected Windows payload/);
+    fs.unlinkSync(staleLicense);
     fs.writeFileSync(path.join(f.windows, 'electron.exe'), 'a browser bundle is not Lite');
     assert.throws(() => lite.verifyWindowsTree(f.windows), /browser\/\.NET runtime|unexpected Windows payload/);
     fs.unlinkSync(path.join(f.windows, 'electron.exe'));

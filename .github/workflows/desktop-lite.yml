@@ -2,9 +2,9 @@ name: Build lightweight desktop apps
 
 on:
   push:
-    paths: ['desktop-lite/**', 'site/**', 'data/lite-release.json', 'data/app-downloads.json', 'scripts/lite-release.cjs', 'scripts/app-downloads.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
+    paths: ['LICENSE', 'LICENSES/**', 'THIRD-PARTY-NOTICES.txt', 'desktop-lite/**', 'site/**', 'data/lite-release.json', 'data/app-downloads.json', 'scripts/lite-release.cjs', 'scripts/app-downloads.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
   pull_request:
-    paths: ['desktop-lite/**', 'site/**', 'data/lite-release.json', 'data/app-downloads.json', 'scripts/lite-release.cjs', 'scripts/app-downloads.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
+    paths: ['LICENSE', 'LICENSES/**', 'THIRD-PARTY-NOTICES.txt', 'desktop-lite/**', 'site/**', 'data/lite-release.json', 'data/app-downloads.json', 'scripts/lite-release.cjs', 'scripts/app-downloads.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
   workflow_dispatch:
     inputs:
       prepare_release:

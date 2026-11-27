@@ -2,6 +2,8 @@
 
 **নতুন build প্রস্তুতি:** beta.3 / Android versionCode 3 দিয়ে পাঁচটি signed-Android/Full/Lite candidate তৈরি ও পরীক্ষা করার প্রক্রিয়া [আলাদা নথিতে](app-beta3-builds.md) আছে। এটি নতুন public release নয়; নিচের beta.2 download links এখনো প্রকাশিত সংস্করণকেই নির্দেশ করে।
 
+**ব্যবহারনীতির সীমা:** [নতুন অনুমতিনির্ভর নীতি](licensing-policy.md) শুধু প্রয়োজনীয় স্বত্ব/অনুমোদন থাকা নতুন নিজস্ব কাজে প্রযোজ্য। নিচের প্রকাশিত অ্যাপ ও `748c503` source-এর beta.3 candidates তাঁদের সঙ্গে দেওয়া আগের শর্তেই থাকে; নতুন source-এর `LICENSE` দিয়ে পুরোনো build-কে relabel করবেন না। Third-party ও আগে দেওয়া AGPL/GPL অধিকার বহাল।
+
 প্রধান **Android release-signed beta**: [`study-portal-v1.0.0-beta.2-android-signed`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2-android-signed)। Windows/Linux Full এবং পুরোনো debug Android আছে অপরিবর্তিত [`study-portal-v1.0.0-beta.2`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2)-এ; Lite-এর release আলাদা। সাধারণ ব্যবহারকারীর ডাউনলোড পেজ: https://chugc.cc.cd/android-app.html । ঐতিহাসিক পেজের filename রাখা হয়েছে যাতে বিদ্যমান navigation/deep link না ভাঙে।
 
 ## প্যাকেজ ও পরিচয়
@@ -38,7 +40,7 @@ Android namespace/source package ইচ্ছাকৃতভাবে `bd.edu.hs
 4. ঠিক তিনটি package-এর format header/size পরীক্ষা করে, SHA-256 checksum ও source/run provenance তৈরি করে।
 5. কেবল তিন platform সফল এবং manual `prepare_release=true` হলে **draft prerelease** তৈরি করে; কখনো automatic public release নয়। বিদ্যমান release/tag overwrite করে না।
 
-আলাদা Android online/offline emulator ও বারো-suite website CI-ও review করতে হবে। Package workflow-এর draft-ই এই অতিরিক্ত check-গুলোর success-এর বিকল্প নয়। Release-এর `BUILD-INFO.json`-এ exact source commit ও build run থাকে। Source/version পুনরায় build করতে হলে নতুন version/tag দিন; প্রকাশিত bytes clobber করবেন না।
+আলাদা Android online/offline emulator ও তেরো-suite website CI-ও review করতে হবে। Package workflow-এর draft-ই এই অতিরিক্ত check-গুলোর success-এর বিকল্প নয়। Release-এর `BUILD-INFO.json`-এ exact source commit ও build run থাকে। Source/version পুনরায় build করতে হলে নতুন version/tag দিন; প্রকাশিত bytes clobber করবেন না।
 
 ### Signed Android publication ও site deployment
 

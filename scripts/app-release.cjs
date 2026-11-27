@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const {checkPolicy, packageNotices} = require('./license-policy.cjs');
 const config = require('../data/app-release.json');
 const signedAndroid = require('../data/android-signed-release.json');
 const downloads = require('./app-downloads.cjs');
@@ -47,6 +48,7 @@ function checkSignedAndroidMetadata(record = signedAndroid) {
 }
 
 function checkConfiguration() {
+  checkPolicy();
   assert.match(config.version, /^\d+\.\d+\.\d+-beta\.\d+$/);
   assert.equal(config.tag, `study-portal-v${config.version}`);
   assert.match(config.repository, /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/);
@@ -67,6 +69,10 @@ function checkConfiguration() {
   assert.equal(lock.packages[''].version, pkg.version);
   assert.equal(lock.name, pkg.name);
   assert.equal(lock.packages[''].name, pkg.name);
+  assert.equal(pkg.license, 'UNLICENSED', 'rights-controlled source uses the permission-based notice');
+  assert.equal(pkg.private, true, 'do not accidentally publish this app to npm');
+  assert.equal(lock.packages[''].license, pkg.license);
+  for (const notice of packageNotices) assert.ok(pkg.build.extraResources.some(item => item.from === '../' + notice.source && item.to === notice.file), notice.file + ': full package notice');
   assert.equal(pkg.build.productName, config.productName);
   assert.equal(pkg.build.appId, `${config.android.applicationId}.desktop`);
   assert.equal(pkg.build.linux.executableName, 'chugc-study-portal');

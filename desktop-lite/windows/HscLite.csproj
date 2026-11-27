@@ -20,7 +20,9 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
-    <None Include="../../LICENSE" Link="LICENSE-GPL-3.0.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../LICENSES/AGPL-3.0-legacy.txt" Link="LICENSE-AGPL-3.0-legacy.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../smoke-checks.json" Link="smoke-checks.json" CopyToOutputDirectory="PreserveNewest" />
     <Reference Include="System.Web.Extensions" />
   </ItemGroup>

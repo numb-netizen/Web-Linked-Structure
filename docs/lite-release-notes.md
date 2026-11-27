@@ -35,6 +35,8 @@ Full-এর পাশাপাশি নতুন feedback-সহ **Lite beta.2*
 
 `SHA256SUMS.txt` দুই package এবং public metadata-এর hash রাখে। `BUILD-INFO.json`-এ প্রকৃত byte size, exact source/run ও runtime requirements। `START-HERE.txt`-এ install/data নির্দেশনা। Windows ZIP-এর WebView2 SDK adapter/loader ছাড়া browser engine ও framework runtime বিতরণ করা হয়নি; SDK license এবং bundled fonts-এর license সঙ্গে আছে।
 
+ব্যবহারনীতি: [এই build-এর source-এর LICENSE](https://github.com/numb-netizen/Web-Linked-Structure/blob/{{SOURCE_SHA}}/LICENSE)। প্রয়োজনীয় স্বত্ব ও অনুমোদন থাকা নতুন নিজস্ব অংশে অনুমতিনির্ভর নীতি; পুরোনো AGPL/GPL অধিকার, অনুমতি নেই এমন inherited অংশ ও third-party licence অক্ষত। Windows-এ `LICENSE.txt`, Linux-এর package `copyright`, পাশে `THIRD-PARTY-NOTICES.txt` ও `LICENSE-AGPL-3.0-legacy.txt` থাকে। Footer-এর ব্যবহার/লাইসেন্স পৃষ্ঠা offline-ও পড়া যায়। এই notes template পুরোনো release বা pre-policy beta.3 artifact-কে retroactively relicence করে না।
+
 - Source commit: [`{{SOURCE_SHA}}`](https://github.com/numb-netizen/Web-Linked-Structure/commit/{{SOURCE_SHA}})
 - Build and native tests: {{RUN_URL}}
 - এই immutable prerelease: {{RELEASE_URL}}

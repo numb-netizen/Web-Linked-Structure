@@ -30,7 +30,9 @@ Get-ChildItem -LiteralPath (Join-Path $out 'site') -Recurse -File -Filter '*.mp4
 Copy-Item desktop-lite/smoke-checks.json $out
 Copy-Item tests/fixtures/feedback-smoke.js $out
 Copy-Item desktop-lite/START-HERE.txt $out
-Copy-Item LICENSE (Join-Path $out 'LICENSE-GPL-3.0.txt')
+Copy-Item LICENSE (Join-Path $out 'LICENSE.txt')
+Copy-Item THIRD-PARTY-NOTICES.txt $out
+Copy-Item LICENSES/AGPL-3.0-legacy.txt (Join-Path $out 'LICENSE-AGPL-3.0-legacy.txt')
 node scripts/lite-release.cjs --verify-windows $out
 if ($LASTEXITCODE -ne 0) { throw 'Unexpected or incomplete Windows payload' }
 $zip = Join-Path $dist $c.windows.file
