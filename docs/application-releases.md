@@ -1,5 +1,7 @@
 # CHUGC Study Portal: Android, Windows ও Linux
 
+**নতুন build প্রস্তুতি:** beta.3 / Android versionCode 3 দিয়ে পাঁচটি signed-Android/Full/Lite candidate তৈরি ও পরীক্ষা করার প্রক্রিয়া [আলাদা নথিতে](app-beta3-builds.md) আছে। এটি নতুন public release নয়; নিচের beta.2 download links এখনো প্রকাশিত সংস্করণকেই নির্দেশ করে।
+
 প্রধান **Android release-signed beta**: [`study-portal-v1.0.0-beta.2-android-signed`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2-android-signed)। Windows/Linux Full এবং পুরোনো debug Android আছে অপরিবর্তিত [`study-portal-v1.0.0-beta.2`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2)-এ; Lite-এর release আলাদা। সাধারণ ব্যবহারকারীর ডাউনলোড পেজ: https://chugc.cc.cd/android-app.html । ঐতিহাসিক পেজের filename রাখা হয়েছে যাতে বিদ্যমান navigation/deep link না ভাঙে।
 
 ## প্যাকেজ ও পরিচয়
@@ -26,7 +28,7 @@ Android namespace/source package ইচ্ছাকৃতভাবে `bd.edu.hs
 
 ## Release contract ও build
 
-`data/app-release.json` native build/version/ID ও পুরোনো তিন-platform Full/debug packaging contract; তার debug filename/tag বদলে পুরোনো bytes-কে signed বলা যাবে না। **প্রধান signed Android publication আলাদা** `data/android-signed-release.json`-এ: reviewed exact source/run/release ID, public certificate fingerprint, পাঁচটি public asset-এর GitHub-reported size/digest। এটি private signing-এর input নয় এবং ভবিষ্যৎ native build version-এর চেয়ে published download version পিছিয়ে থাকতে পারে। `node scripts/app-release.cjs --check` দুই contract ও site-এর primary-signed/archival-debug/অপরিবর্তিত desktop links আলাদাভাবে মিলিয়ে দেখে। নতুন version-এ native versionCode/Gradle/package.json/lockfile মেলাতে হবে; সফলভাবে নতুন signed release যাচাই ও প্রকাশের পরেই publication record/site links বদলাবেন।
+`data/app-release.json` পরবর্তী native build/version/ID ও তিন-platform Full/debug packaging contract; প্রকাশিত Full/Lite download links আলাদা `data/app-downloads.json`-এ pin করা থাকে, যাতে ভবিষ্যৎ build প্রস্তুত করলেই সাইটে ভাঙা download link না যায়। তার debug filename/tag বদলে পুরোনো bytes-কে signed বলা যাবে না। **প্রধান signed Android publication আলাদা** `data/android-signed-release.json`-এ: reviewed exact source/run/release ID, public certificate fingerprint, পাঁচটি public asset-এর GitHub-reported size/digest। এটি private signing-এর input নয় এবং ভবিষ্যৎ native build version-এর চেয়ে published download version পিছিয়ে থাকতে পারে। `node scripts/app-release.cjs --check` দুই contract ও site-এর primary-signed/archival-debug/অপরিবর্তিত desktop links আলাদাভাবে মিলিয়ে দেখে। নতুন version-এ native versionCode/Gradle/package.json/lockfile মেলাতে হবে; সফলভাবে নতুন signed release যাচাই ও প্রকাশের পরেই publication record/site links বদলাবেন।
 
 `.github/workflows/app-release.yml` (**Package CHUGC Study Portal**) working branch-এ version manifest/workflow বদলালে, অথবা manual dispatch-এ native package যাচাই করে; draft তৈরির জন্য আলাদা manual `prepare_release=true` লাগে:
 
@@ -36,7 +38,7 @@ Android namespace/source package ইচ্ছাকৃতভাবে `bd.edu.hs
 4. ঠিক তিনটি package-এর format header/size পরীক্ষা করে, SHA-256 checksum ও source/run provenance তৈরি করে।
 5. কেবল তিন platform সফল এবং manual `prepare_release=true` হলে **draft prerelease** তৈরি করে; কখনো automatic public release নয়। বিদ্যমান release/tag overwrite করে না।
 
-আলাদা Android online/offline emulator ও আট-suite website CI-ও review করতে হবে। Package workflow-এর draft-ই এই অতিরিক্ত check-গুলোর success-এর বিকল্প নয়। Release-এর `BUILD-INFO.json`-এ exact source commit ও build run থাকে। Source/version পুনরায় build করতে হলে নতুন version/tag দিন; প্রকাশিত bytes clobber করবেন না।
+আলাদা Android online/offline emulator ও বারো-suite website CI-ও review করতে হবে। Package workflow-এর draft-ই এই অতিরিক্ত check-গুলোর success-এর বিকল্প নয়। Release-এর `BUILD-INFO.json`-এ exact source commit ও build run থাকে। Source/version পুনরায় build করতে হলে নতুন version/tag দিন; প্রকাশিত bytes clobber করবেন না।
 
 ### Signed Android publication ও site deployment
 

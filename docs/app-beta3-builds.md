@@ -1,0 +1,40 @@
+# Updated Android, Windows and Linux builds — beta.3 candidates
+
+The requested update is **build and test all existing platforms**, not a new public release. Version **1.0.0-beta.3** (Android versionCode **3**) packages the current site's college archive/gallery and dated Board references, ICT topic quiz, speech page and native-safe clean-URL logic. Web directory aliases remain Pages-only; native bundles keep the exact flat source pages and local fonts/study tools. Videos/external portals/feedback still need internet.
+
+## Five user-facing packages
+
+| Candidate | File | Signing / requirements |
+| --- | --- | --- |
+| Android 6.0+ | `CHUGC-Study-Portal-1.0.0-beta.3-android-release.apk` | Non-debuggable; reuse the existing protected persistent Android key, never generate a replacement |
+| Windows Full x64 | `CHUGC-Study-Portal-1.0.0-beta.3-windows-x64-setup.exe` | Unsigned Windows beta, bundled Chromium/Electron |
+| Linux Full x86_64 | `CHUGC-Study-Portal-1.0.0-beta.3-linux-x86_64.AppImage` | AppImage/system library/FUSE requirements remain |
+| Windows Lite x64 | `CHUGC-Study-Portal-Lite-1.0.0-beta.3-windows-x64.zip` | Unsigned; .NET Framework 4.8+ and shared WebView2, extract the whole ZIP |
+| Linux Lite | `CHUGC-Study-Portal-Lite-1.0.0-beta.3-linux.deb` | Debian/Ubuntu-compatible system; Python/PyGObject/GTK3/WebKitGTK 4.1 dependencies |
+
+The legacy Full pipeline also produces an explicitly debug-signed Android **test/archive candidate**. It is **not** the primary Android deliverable and must never be offered as an update to an installation signed with the persistent release key. Its debug signer is not stable across hosted CI machines.
+
+## Build version versus published downloads
+
+- `data/app-release.json` and `data/lite-release.json` describe the **next native builds**, now beta.3.
+- `data/app-downloads.json` independently pins the last verified public **Full/Lite beta.2** releases and filenames. `scripts/app-downloads.cjs` validates this record; both packaging validators check the site's links against the **published** record, not the next build's filenames.
+- `data/android-signed-release.json` still describes the actual public **signed Android beta.2** release and its exact assets/fingerprint. It is not a private signing input.
+- **No site download URL is advanced merely because a version was bumped or an artifact built.** Existing release/tag/asset bytes and download links are retained. Public publication and any later link update are a separate reviewed step.
+
+## Automated build/verification flow
+
+1. Run Node, Python and browser regression tests before merging the preparation changes. Do not relax assertions, app URL policies or signing protections to get a green build.
+2. Full packaging tests both real desktop packages and builds its explicitly labelled debug Android candidate. A read-only `candidate` job independently prepares SHA-256 sums and exact-source/run provenance and retains `chugc-full-tested-candidate` for 30 days. This is an Actions artifact, not a public GitHub Release.
+3. Lite packaging tests the actual extracted Windows ZIP and installed Linux .deb offline, then again after process restart. Its read-only `candidate` job verifies the exact tested archive hashes and contents, measures sizes, and retains checksums, `BUILD-INFO.json`, `TEST-RESULTS.json`, start guide and packages in `chugc-lite-tested-candidate` for 30 days.
+4. After the reviewed version preparation reaches main, manually run **Verify and sign Android release** on `main` with **`prepare_signed_draft=false`**. Only the existing protected `android-signing` job can use the existing key. It signs the exact offline-tested non-debuggable payload, checks the pinned certificate and installs/launches the actual signed APK on an emulator. Only five allowlisted public files enter `android-release-signed-public`; no key/password/test-signed APK is uploaded.
+5. Use **`prepare_release=false`** for Full/Lite manual builds. Draft creation remains separately gated behind explicit inputs, and no workflow publishes automatically. Record exact successful run IDs and source SHAs in the delivery report; never substitute a stale successful run or a pending build.
+
+Full/Lite `candidate` jobs also run on their ordinary path-triggered build workflows, after their platform tests. A draft downloads that verified candidate rather than rebuilding or mutating it.
+
+## Update and data safety
+
+The Android application ID, signer, intercepted storage origin, desktop app ID, Lite profile locations and `hsc2027:*` tracker keys remain unchanged. VersionCode advances monotonically; the Windows assembly identity stays stable while its product/file version advances. No progress-clearing or migration code is added. These safeguards and fresh packaged-app restart checks establish compatibility; they are not a claim that every old user's device was tested.
+
+**Do not uninstall/clear data to update.** An existing release-signed Android beta.2 installation is compatible with the same signer/application ID and higher versionCode. Older debug APKs use different keys and cannot be updated in-place by the release-signed APK. Full, Lite, browser and historical HSC/Temp installations remain separate; automatic cross-app/device progress transfer is not provided. Preserve older installations/data where needed.
+
+No Windows trusted certificate was supplied; do not claim Authenticode signing or disable SmartScreen. Android signing does not sign Windows/Linux or certify Play Store/Play Protect approval. Backend/student-data/portal-login operations are not part of this app build.

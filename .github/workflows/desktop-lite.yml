@@ -2,9 +2,9 @@ name: Build lightweight desktop apps
 
 on:
   push:
-    paths: ['desktop-lite/**', 'site/**', 'data/lite-release.json', 'scripts/lite-release.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
+    paths: ['desktop-lite/**', 'site/**', 'data/lite-release.json', 'data/app-downloads.json', 'scripts/lite-release.cjs', 'scripts/app-downloads.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
   pull_request:
-    paths: ['desktop-lite/**', 'site/**', 'data/lite-release.json', 'scripts/lite-release.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
+    paths: ['desktop-lite/**', 'site/**', 'data/lite-release.json', 'data/app-downloads.json', 'scripts/lite-release.cjs', 'scripts/app-downloads.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
   workflow_dispatch:
     inputs:
       prepare_release:
@@ -121,13 +121,12 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  draft:
-    if: github.repository == 'numb-netizen/Web-Linked-Structure' && github.event_name == 'workflow_dispatch' && inputs.prepare_release
+  candidate:
     needs: [validate, linux, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
       actions: read
     steps:
       - uses: actions/checkout@v4
@@ -143,6 +142,33 @@ jobs:
           merge-multiple: true
       - name: Independently verify package contents, native-tested hashes, sizes and provenance
         run: node scripts/lite-release.cjs --prepare release
+      - name: Retain verified installable candidates without publishing a release
+        uses: actions/upload-artifact@v4
+        with:
+          name: chugc-lite-tested-candidate
+          path: release/*
+          if-no-files-found: error
+          retention-days: 30
+
+  draft:
+    if: github.repository == 'numb-netizen/Web-Linked-Structure' && github.event_name == 'workflow_dispatch' && inputs.prepare_release
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: release
+        run: node scripts/lite-release.cjs --github-output >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: chugc-lite-tested-candidate
+          path: release
       - name: Create a draft only; never reuse a public version or overwrite assets
         env:
           GH_TOKEN: ${{ github.token }}

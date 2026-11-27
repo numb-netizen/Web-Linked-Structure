@@ -4,7 +4,7 @@ on:
   push:
     # Validate/package a version change; draft creation needs explicit dispatch.
     branches-ignore: [main]
-    paths: ['data/app-release.json', '.github/workflows/app-release.yml']
+    paths: ['data/app-release.json', 'data/app-downloads.json', 'scripts/app-release.cjs', 'scripts/app-downloads.cjs', 'tests/app-release.test.cjs', 'tests/app-builds.test.cjs', '.github/workflows/app-release.yml']
   workflow_dispatch:
     inputs:
       prepare_release:
@@ -144,13 +144,12 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  draft:
-    if: github.repository == 'numb-netizen/Web-Linked-Structure' && github.event_name == 'workflow_dispatch' && inputs.prepare_release
+  candidate:
     needs: [validate, android, desktop]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
       actions: read
     steps:
       - uses: actions/checkout@v4
@@ -168,6 +167,33 @@ jobs:
         run: |
           ls -lh release
           node scripts/app-release.cjs --prepare release
+      - name: Retain verified installable candidates without publishing a release
+        uses: actions/upload-artifact@v4
+        with:
+          name: chugc-full-tested-candidate
+          path: release/*
+          if-no-files-found: error
+          retention-days: 30
+
+  draft:
+    if: github.repository == 'numb-netizen/Web-Linked-Structure' && github.event_name == 'workflow_dispatch' && inputs.prepare_release
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: release
+        run: node scripts/app-release.cjs --github-output >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          name: chugc-full-tested-candidate
+          path: release
       - name: Create a draft prerelease; never overwrite an existing tag
         env:
           GH_TOKEN: ${{ github.token }}

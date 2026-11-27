@@ -1,12 +1,14 @@
 'use strict';
-// Historical Full/debug packaging contract. Published signed Android downloads are
-// recorded separately; never relabel old beta bytes or change desktop targets.
+// Next Full/debug build contract. Public Full/Lite and signed Android downloads are
+// pinned independently; preparing a version must never advertise nonexistent packages.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const config = require('../data/app-release.json');
 const signedAndroid = require('../data/android-signed-release.json');
+const downloads = require('./app-downloads.cjs');
+const publishedFull = downloads.published.full;
 const root = path.resolve(__dirname, '..');
 const platforms = ['android', 'windows', 'linux'];
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
@@ -73,9 +75,10 @@ function checkConfiguration() {
   const gradle = read('android/app/build.gradle');
   for (const token of [`applicationId '${config.android.applicationId}'`, `versionCode ${config.android.versionCode}`, `versionName '${config.version}'`, `minSdk ${config.android.minSdk}`]) assert.ok(gradle.includes(token), token);
   assert.ok(read('android/app/src/main/res/values/strings.xml').includes(`>${config.productName}</string>`));
+  downloads.checkPublishedDownloads();
   const html = read('site/android-app.html');
   // The old Android link is deliberately confined to the clearly labelled archive.
-  for (const platform of platforms) assert.ok(html.includes(`href="${downloadUrl(config[platform].file)}"`), `${platform} historical/desktop download must match its release`);
+  for (const platform of platforms) assert.ok(html.includes(`href="${downloads.downloadUrl('full', publishedFull.files[platform])}"`), `${platform} historical/desktop download must match its release`);
   checkSignedAndroidMetadata();
   assert.ok(html.includes(`class="btn btn-p android-download" href="${androidDownloadUrl()}"`), 'primary Android download must be the verified release-signed APK');
   assert.ok(html.includes(`class="android-release-link" href="${androidReleaseUrl}"`));
@@ -83,10 +86,10 @@ function checkConfiguration() {
     assert.ok(html.includes(`href="${androidDownloadUrl(file)}"`), `signed Android ${file}`);
   }
   const archive = html.match(/<section[^>]*id="android-archive"[\s\S]*?<\/section>/);
-  assert.ok(archive && archive[0].includes(`class="android-debug-download" href="${downloadUrl(config.android.file)}"`), 'old debug APK belongs only in the archive');
-  assert.ok(html.includes(`href="${releaseUrl}"`));
-  assert.ok(html.includes(`href="${downloadUrl('SHA256SUMS.txt')}"`));
-  assert.ok(html.includes(config.version));
+  assert.ok(archive && archive[0].includes(`class="android-debug-download" href="${downloads.downloadUrl('full', publishedFull.files.android)}"`), 'old debug APK belongs only in the archive');
+  assert.ok(html.includes(`href="${downloads.releaseUrl('full')}"`));
+  assert.ok(html.includes(`href="${downloads.downloadUrl('full', 'SHA256SUMS.txt')}"`));
+  assert.ok(html.includes(publishedFull.version));
   assert.doesNotMatch(html, /github\.com\/numb-netizen\/Temp\/releases\//, 'do not advertise another site\'s packages');
   return config;
 }
@@ -143,12 +146,12 @@ async function prepareRelease(directory, {sourceSha, runUrl, repository} = {}) {
   return info;
 }
 
-module.exports = {config, platforms, releaseUrl, downloadUrl, signedAndroid, androidReleaseUrl, androidDownloadUrl, checkSignedAndroidMetadata, checkConfiguration, prepareRelease};
+module.exports = {config, publishedFull, platforms, releaseUrl, downloadUrl, signedAndroid, androidReleaseUrl, androidDownloadUrl, checkSignedAndroidMetadata, checkConfiguration, prepareRelease};
 if (require.main === module) {
   (async () => {
     const [command, directory] = process.argv.slice(2);
     if (command === '--check') {
-      checkConfiguration(); console.log(`Historical Full release ${config.tag} and primary signed Android ${signedAndroid.tag}: identities, versions and separate site links match.`);
+      checkConfiguration(); console.log(`Next Full build ${config.tag}; published Full ${publishedFull.tag} and signed Android ${signedAndroid.tag}: identities and independent download links match.`);
     } else if (command === '--github-output') {
       checkConfiguration();
       for (const [key, value] of Object.entries({tag: config.tag, version: config.version, android_file: config.android.file,
