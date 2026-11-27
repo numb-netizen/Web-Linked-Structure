@@ -59,5 +59,15 @@ Source, checksums and platform requirements:
 https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.3
 https://chugc.cc.cd/android-app.html#lite-download
 
-License: GPL-3.0 for the application source; third-party SDK/system
-components retain their own licenses. See LICENSE-GPL-3.0.txt / package copyright.
+USE AND LICENSING
+Permission-based / all rights reserved only for authorized, rights-controlled
+original material. Personal study, official app use and link sharing are allowed.
+Copying, modification, redistribution, rehosting and commercial use of material
+within that scope need prior written permission unless another applicable license
+already allows them. This is not a blanket proprietary claim over the source tree.
+See LICENSE.txt (Windows) or the package copyright file (Linux) for the full notice.
+THIRD-PARTY-NOTICES.txt and LICENSE-AGPL-3.0-legacy.txt preserve other applicable
+rights. Earlier AGPL/GPL grants, inherited material without relicensing permission,
+third-party licenses and pre-policy releases/builds remain under their original terms.
+The in-app footer's usage/license link works offline; no progress/profile change
+or acceptance tracking is added. Check BUILD-INFO.json for each build's source SHA.

@@ -5,6 +5,8 @@ site/** -text
 # These public companion files are compared across both native packaging jobs.
 desktop-lite/** text eol=lf
 LICENSE text eol=lf
+LICENSES/** text eol=lf
+THIRD-PARTY-NOTICES.txt text eol=lf
 tests/fixtures/feedback-smoke.js text eol=lf
 android/ci/*.sh text eol=lf
 scripts/android_signing.py text eol=lf

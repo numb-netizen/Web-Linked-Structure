@@ -2,6 +2,10 @@
 
 The requested update is **build and test all existing platforms**, not a new public release. Version **1.0.0-beta.3** (Android versionCode **3**) packages the current site's college archive/gallery and dated Board references, ICT topic quiz, speech page and native-safe clean-URL logic. Web directory aliases remain Pages-only; native bundles keep the exact flat source pages and local fonts/study tools. Videos/external portals/feedback still need internet.
 
+## Licensing boundary
+
+The completed beta.3 candidates from source **`748c5037fbdaa6e5a6576a9baf5bf774c1e9733c`** precede the [permission-based policy change](licensing-policy.md). Their original supplied licensing terms and exact package bytes remain unchanged. The later source policy is prospective only for authorized rights-controlled material; it does not retroactively relicense these candidates or any published release. A future artifact must be identified by its own `BUILD-INFO.json` source SHA, not only the beta.3 version string. This policy update does not itself publish or replace a native package.
+
 ## Five user-facing packages
 
 | Candidate | File | Signing / requirements |

@@ -37,6 +37,7 @@ jobs:
           fetch-depth: 0
       - name: Check shared design and web-linked navigation
         run: |
+          node scripts/license-policy.cjs --check
           node scripts/site-shell.cjs --check
           node scripts/site-navigation.cjs --check
       - name: Generate public sitemap

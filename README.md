@@ -4,13 +4,21 @@
 
 **সাইটের মূল ঠিকানা:** https://chugc.cc.cd/
 
+## লাইসেন্স ও ব্যবহারের অনুমতি
+
+`Temp`-এর মতো **অনুমতিনির্ভর / সর্বস্বত্ব সংরক্ষিত** নীতি, তবে শুধু যেসব নতুন নিজস্ব অংশের জন্য স্বত্বাধিকারীদের প্রয়োজনীয় অধিকার ও অনুমোদন আছে সেগুলোতে। সেই পরিধিতে আলাদা লাইসেন্সে অনুমতি না থাকলে কপি, পরিবর্তন, পুনঃপ্রকাশ, অন্য সাইট/অ্যাপে ব্যবহার বা হোস্ট এবং বাণিজ্যিক কাজে আগাম লিখিত অনুমতি লাগে। নিজের পড়াশোনায় সাইট ও অফিসিয়াল release/beta app ব্যবহার, লিংক শেয়ার এবং GitHub-এর Terms অনুযায়ী GitHub-এ দেখা/fork করা যায়। পূর্ণ বাংলা/ইংরেজি নীতি ও যোগাযোগ: [LICENSE](LICENSE)।
+
+**আগের অধিকার বাতিল নয়:** নীতি পরিবর্তনের আগের source [`748c503`](https://github.com/numb-netizen/Web-Linked-Structure/tree/748c5037fbdaa6e5a6576a9baf5bf774c1e9733c)-এর AGPL পাঠ [অবিকৃতভাবে রাখা আছে](LICENSES/AGPL-3.0-legacy.txt)। আগে বিতরণ করা code/app ও ঐ commit-এর beta.3 artifacts তাঁদের সঙ্গে দেওয়া শর্তেই থাকে—আগের এবং পরবর্তী বৈধ প্রাপকের জন্য। অনুমতি নেই এমন inherited AGPL অংশ/অন্যের অবদান স্বয়ংক্রিয়ভাবে proprietary হয় না; ফন্ট, ছবি, প্রশ্নের উৎস ও dependency-র নিজস্ব শর্তও [বহাল](THIRD-PARTY-NOTICES.txt)। সবকিছুর একক মালিকানা দাবি করা হচ্ছে না।
+
+সব shared footer-এ **ব্যবহার ও লাইসেন্স** লিংক; নতুন snapshot-এ পূর্ণ নীতি ও আগের AGPL offline-ও পড়া যায়। [রিপো তুলনা, সীমা, package metadata ও পরীক্ষার বিবরণ](docs/licensing-policy.md)। [নিরাপত্তা রিপোর্ট](SECURITY.md) আলাদা ব্যক্তিগত পথে; licensing-এর জন্য backend বা অন্য রিপো বদলানো হয়নি।
+
 ## পরিষ্কার ওয়েব ঠিকানা ও নতুন যাচাই করা সূত্র
 
 - ওয়েবে **[/teachers/](https://chugc.cc.cd/teachers/)**, **[/college-info/](https://chugc.cc.cd/college-info/)**, **[/routine/#arts](https://chugc.cc.cd/routine/#arts)**—শেষে `.html` ছাড়া ঠিকানা। Pages build-এ ৩৩টি আসল directory-index তৈরি হয়; সরাসরি খোলা, refresh ও JavaScript বন্ধ রেখেও এসব পেজ পড়া ও লিংক ব্যবহার করা যায়। শুধু address bar-এর লেখা লুকানো নয়।
 - পুরোনো `.html` পেজের সম্পূর্ণ কনটেন্ট ও অ্যাপের flat offline ফাইল রাখা আছে। সাধারণ ওয়েব ব্রাউজারে JavaScript চললে পুরোনো লিংক query/fragment-সহ পরিষ্কার ঠিকানায় যায়; একই ডোমেইনের Windows Lite/WebView2 অ্যাপেও এই পরিবর্তন বন্ধ থাকে। Script বন্ধ/ব্যর্থ হলে পুরোনো লিংকেও পেজ পড়া যায়; shared হোমের no-JS source-এ অ্যাপ-সামঞ্জস্যপূর্ণ পুরোনো লিংক থাকে। একই origin-এর tracker key/progress অপরিবর্তিত।
 - **[বোর্ডের বিজ্ঞপ্তি ও নতুন পাওয়া সূত্র](https://chugc.cc.cd/college-info/#board-updates)**—১৯ নভেম্বর ২০২৬ পর্যন্ত প্রকাশিত নির্বাচিত বোর্ড-নোটিশ, তারিখ ও প্রযোজ্য শিক্ষাবর্ষসহ। HSC ২০২৬ সাপ্লিমেন্টারি এবং একাদশ ২০২৬–২৭-এর নোটিশকে HSC ২০২৭-এর চূড়ান্ত রুটিন বা কলেজের নিজস্ব নতুন ঘোষণা বলা হয়নি।
 - **[শিক্ষকতথ্যের অতিরিক্ত বোর্ড-সূত্র](https://chugc.cc.cd/teachers/#board-teacher-evidence)**—আগস্ট ২০২৬-এর পরীক্ষক তালিকায় চারজনের প্রতিষ্ঠান ও নথির সময়কার পদবি; বর্তমান নিয়োগের নতুন ঘোষণা নয়। আগের ১৪টি পরিচিতি/ছবি/যোগাযোগ অক্ষত। নিশ্চিত official verification না পাওয়ায় কোনো অনুমানভিত্তিক Facebook profile যোগ হয়নি।
-- বর্তমান ডোমেইন, native storage origin/allowlist, signing ও পুরোনো Full/Lite/Android release বদলায় না। ১২৪টি flat offline resource; web aliases, দূরের ছবি ও MP4 ওই manifest-এ নেই। [Routing, provenance, সীমা ও পরীক্ষার বিবরণ](docs/clean-urls-and-public-sources.md)।
+- বর্তমান ডোমেইন, native storage origin/allowlist, signing ও পুরোনো Full/Lite/Android release বদলায় না। ১২৫টি flat offline resource; web aliases, দূরের ছবি ও MP4 ওই manifest-এ নেই। [Routing, provenance, সীমা ও পরীক্ষার বিবরণ](docs/clean-urls-and-public-sources.md)।
 
 ## ফরমাল একাডেমিক ডিজাইন
 
@@ -64,7 +72,7 @@
 - **[আর্কাইভের তথ্য](https://chugc.cc.cd/college-info/#archive-info)** — ১৪ এপ্রিল ২০২৬-এর সংরক্ষিত পাতার EIIN/ঠিকানা, আলাদা পুরোনো যোগাযোগ এবং প্রকাশের তারিখসহ ঐতিহাসিক নোটিশের উল্লেখ। Capture date তথ্য হালনাগাদের তারিখ নয়; পুরোনো ফরমকে চালু আবেদন বলা হয় না। বইয়ের ইতিহাস/বর্তমান রাখা যোগাযোগ বদলানো হয়নি; পুরোনো `?page_id=167`-কে সঠিকভাবে ফলাফলের পৃষ্ঠা বলা হয়েছে।
 - **[ফটো গ্যালারি](https://chugc.cc.cd/college-info/#photo-gallery)** — আগের ব্যবহারকারী-প্রদত্ত ক্যাম্পাসের লোকাল ছবি এবং আর্কাইভের ক্যাপশনসহ দুইটি পুরোনো ছবির উৎস। বাইরের ছবি শুধু নিজে বোতাম চাপলে লোড হয়; ১৫ সেকেন্ডে না এলে স্পষ্ট error ও মূল ছবির link থাকে। No-JS-তেও source link আছে। দূরের JPEG এই পরিবেশে নামানো/ছবি দেখে যাচাই করা যায়নি; fixture tests সত্যিকারের Wayback availability-এর প্রমাণ নয়। বাইরের ছবিগুলো offline bundle-এ নেই।
 - **[শিক্ষকতথ্যের উৎস](https://chugc.cc.cd/teachers/#teacher-sources)** — আগের ১৪টি ছবিযুক্ত পরিচিতি, ফোন ও শিক্ষক পরিষদ অপরিবর্তিত। যাচাইকৃত teacher Facebook URL প্রতিষ্ঠা করা যায়নি, তাই কোনো অনুমানভিত্তিক profile/SDK/embed যোগ হয়নি; পুরোনো তালিকা আলাদা করে চিহ্নিত।
-- `data/college-archive.json` ও `node scripts/college-archive.cjs [--check]` তারিখসহ HTML তৈরি/যাচাই করে। ১২৪টি local offline resource; remote images/MP4 বাদ থাকে। বিস্তারিত [সূত্র, network/native সীমা ও পরীক্ষা](docs/college-archive-gallery.md)।
+- `data/college-archive.json` ও `node scripts/college-archive.cjs [--check]` তারিখসহ HTML তৈরি/যাচাই করে। ১২৫টি local offline resource; remote images/MP4 বাদ থাকে। বিস্তারিত [সূত্র, network/native সীমা ও পরীক্ষা](docs/college-archive-gallery.md)।
 
 ## বাংলা ১ম পত্রের MCQ অনুশীলন
 
