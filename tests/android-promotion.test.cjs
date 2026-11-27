@@ -3,7 +3,8 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {config, signedAndroid, androidReleaseUrl, androidDownloadUrl, downloadUrl, checkSignedAndroidMetadata} = require('../scripts/app-release.cjs');
+const {config, publishedFull, signedAndroid, androidReleaseUrl, androidDownloadUrl, checkSignedAndroidMetadata} = require('../scripts/app-release.cjs');
+const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl('full', file);
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const copy = () => structuredClone(signedAndroid);
 
@@ -64,7 +65,7 @@ test('all current Android actions point to signed assets; old debug APK remains 
   assert.ok(primary[0].includes(androidDownloadUrl()));
   assert.ok(outside.includes(`class="android-release-link" href="${androidReleaseUrl}"`));
   assert.doesNotMatch(outside, /-android-debug\.apk/);
-  assert.ok(archive.includes(`class="android-debug-download" href="${downloadUrl(config.android.file)}"`));
+  assert.ok(archive.includes(`class="android-debug-download" href="${downloadUrl(publishedFull.files.android)}"`));
   assert.match(archive, /<details>/);
   assert.doesNotMatch(archive, /<details\b[^>]*\bopen\b/);
   assert.match(archive, /debug-signed ও debuggable APK/);
@@ -76,7 +77,7 @@ test('all current Android actions point to signed assets; old debug APK remains 
   assert.match(outside, /app আনইনস্টল বা data clear কোরো না/);
   assert.match(outside, /স্বয়ংক্রিয় export, স্থানান্তর বা sync নেই/);
   assert.match(outside, /Play Protect/);
-  for (const platform of ['windows', 'linux']) assert.ok(page.includes(downloadUrl(config[platform].file)));
+  for (const platform of ['windows', 'linux']) assert.ok(page.includes(downloadUrl(publishedFull.files[platform])));
   assert.ok(page.includes(downloadUrl('SHA256SUMS.txt')), 'Full desktop checksum must not silently become Android-only');
 });
 

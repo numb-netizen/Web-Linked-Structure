@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
-const {config, platforms, downloadUrl, checkConfiguration, prepareRelease} = require('../scripts/app-release.cjs');
+const {config, publishedFull, platforms, downloadUrl, checkConfiguration, prepareRelease} = require('../scripts/app-release.cjs');
+const publishedDownloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl('full', file);
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const sourceSha = 'a'.repeat(40);
 const provenance = {sourceSha, runUrl: `https://github.com/${config.repository}/actions/runs/123`, repository: config.repository};
@@ -23,11 +24,11 @@ function fixture() {
 }
 function clean(dir) { fs.rmSync(dir, {recursive: true, force: true}); }
 
-test('legacy Full identities, native versions and archive/desktop downloads keep their original release contract', () => {
+test('next Full native versions and published archive/desktop downloads remain independent', () => {
   assert.equal(checkConfiguration(), config);
   assert.notEqual(config.android.applicationId, 'bd.edu.hsc2027');
   const page = read('site/android-app.html');
-  for (const platform of platforms) assert.ok(page.includes(downloadUrl(config[platform].file)), platform);
+  for (const platform of platforms) assert.ok(page.includes(publishedDownloadUrl(publishedFull.files[platform])), platform);
   for (const word of ['debug-signed', 'debuggable', 'unsigned beta', 'স্থানান্তর', 'sync', 'SmartScreen', 'FUSE', 'checksum']) assert.ok(page.includes(word), word);
   assert.doesNotMatch(page, /Temp\/releases|desktop-lite-v|\.NET 10 Desktop Runtime/);
 });

@@ -8,6 +8,8 @@ const crypto = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const {makeManifest} = require('./offline-manifest.cjs');
 const config = require('../data/lite-release.json');
+const downloads = require('./app-downloads.cjs');
+const publishedLite = downloads.published.lite;
 const root = path.resolve(__dirname, '..');
 const platforms = ['windows', 'linux'];
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -37,10 +39,11 @@ function checkConfiguration() {
   assert.ok(read('desktop-lite/linux/hsc-lite.py').includes(`VERSION = '${config.version}'`));
   assert.ok(read('desktop-lite/START-HERE.txt').includes(`${config.productName} ${config.version}`));
   assert.equal(checks.length, 8);
+  downloads.checkPublishedDownloads();
   const page = read('site/android-app.html');
-  for (const platform of platforms) assert.ok(page.includes(`href="${downloadUrl(config[platform].file)}"`), `${platform} Lite link`);
-  assert.ok(page.includes(`href="${releaseUrl}"`));
-  assert.ok(page.includes(`href="${downloadUrl('SHA256SUMS.txt')}"`));
+  for (const platform of platforms) assert.ok(page.includes(`href="${downloads.downloadUrl('lite', publishedLite.files[platform])}"`), `${platform} Lite link`);
+  assert.ok(page.includes(`href="${downloads.releaseUrl('lite')}"`));
+  assert.ok(page.includes(`href="${downloads.downloadUrl('lite', 'SHA256SUMS.txt')}"`));
   assert.doesNotMatch(page, /Temp\/releases|desktop-lite-v0\./);
   return config;
 }
@@ -198,14 +201,14 @@ async function prepareRelease(directory, context) {
   return info;
 }
 
-module.exports = {config, platforms, checks, releaseUrl, downloadUrl, checkConfiguration, verifyWindowsTree, verifyLinuxPackage,
+module.exports = {config, publishedLite, platforms, checks, releaseUrl, downloadUrl, checkConfiguration, verifyWindowsTree, verifyLinuxPackage,
   verifyReport, recordVerification, prepareRelease};
 if (require.main === module) {
   const context = {sourceSha: process.env.GITHUB_SHA, repository: process.env.GITHUB_REPOSITORY,
     runUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`};
   (async () => {
     const [command, ...args] = process.argv.slice(2);
-    if (command === '--check') { checkConfiguration(); console.log(`Lite release contract ${config.tag}: system dependencies, version and separate downloads match.`); }
+    if (command === '--check') { checkConfiguration(); console.log(`Next Lite build ${config.tag}; published ${publishedLite.tag}: native versions and independent download links match.`); }
     else if (command === '--github-output') {
       checkConfiguration();
       for (const [key, value] of Object.entries({tag: config.tag, version: config.version, windows_file: config.windows.file, linux_file: config.linux.file})) console.log(`${key}=${value}`);

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
-const {config, downloadUrl, signedAndroid, androidDownloadUrl, androidReleaseUrl} = require('../scripts/app-release.cjs');
+const {publishedFull, signedAndroid, androidDownloadUrl, androidReleaseUrl} = require('../scripts/app-release.cjs');
+const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl('full', file);
 
 (async () => {
   const browser = await chromium.launch({headless: true, executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox']});
@@ -123,7 +124,7 @@ const {config, downloadUrl, signedAndroid, androidDownloadUrl, androidReleaseUrl
         for (const [platform, selector] of [['android','.android-download'],['windows','.windows-download'],['linux','.linux-download']]) {
           const link = page.locator(selector);
           assert.equal(await link.isVisible(),true,`${platform} download at ${width}px, JS ${javaScriptEnabled}`);
-          assert.equal(await link.getAttribute('href'),platform === 'android' ? androidDownloadUrl() : downloadUrl(config[platform].file));
+          assert.equal(await link.getAttribute('href'),platform === 'android' ? androidDownloadUrl() : downloadUrl(publishedFull.files[platform]));
           if (javaScriptEnabled) {
             await link.focus();
             assert.equal(await link.evaluate(node=>node===document.activeElement),true);
@@ -134,7 +135,7 @@ const {config, downloadUrl, signedAndroid, androidDownloadUrl, androidReleaseUrl
         assert.equal(await page.locator('.android-debug-download').isVisible(),false,'legacy debug APK is not the primary download');
         await page.locator('#android-archive summary').click();
         assert.equal(await page.locator('.android-debug-download').isVisible(),true,'archive remains accessible without JavaScript');
-        assert.equal(await page.locator('.android-debug-download').getAttribute('href'),downloadUrl(config.android.file));
+        assert.equal(await page.locator('.android-debug-download').getAttribute('href'),downloadUrl(publishedFull.files.android));
         await page.locator('.android-fingerprint summary').click();
         assert.equal(await page.locator('.android-fingerprint code').textContent(),signedAndroid.android.certificateSha256);
         assert.equal(await page.locator('.android-fingerprint code').isVisible(),true);

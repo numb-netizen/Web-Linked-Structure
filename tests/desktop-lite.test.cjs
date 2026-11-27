@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const {execFileSync} = require('node:child_process');
 const lite = require('../scripts/lite-release.cjs');
 const full = require('../scripts/app-release.cjs');
+const downloads = require('../scripts/app-downloads.cjs');
 const root = path.join(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const context = {sourceSha: 'c'.repeat(40), repository: lite.config.repository,
@@ -18,8 +19,8 @@ test('full and Lite installers have separate pinned download contracts', () => {
   assert.equal(full.checkConfiguration(), full.config);
   assert.notEqual(lite.config.tag, full.config.tag);
   const html = read('site/android-app.html');
-  for (const platform of full.platforms) assert.ok(html.includes(full.downloadUrl(full.config[platform].file)));
-  for (const platform of lite.platforms) assert.ok(html.includes(lite.downloadUrl(lite.config[platform].file)));
+  for (const platform of full.platforms) assert.ok(html.includes(downloads.downloadUrl('full', full.publishedFull.files[platform])));
+  for (const platform of lite.platforms) assert.ok(html.includes(downloads.downloadUrl('lite', lite.publishedLite.files[platform])));
   assert.doesNotMatch(html, /HSC-2027-Lite|Temp\/releases|desktop-lite-v0\./);
   for (const item of ['Windows x64 installer', 'Linux x64 AppImage', 'Windows x64 Lite ZIP', 'Linux Lite .deb',
     '.NET Framework 4.8+', 'WebView2 Runtime', 'WebKitGTK 4.1 (2.40+)', 'unsigned beta', 'অগ্রগতি আলাদা', 'SmartScreen', 'disk space', 'Root', 'sync']) assert.ok(html.includes(item), item);

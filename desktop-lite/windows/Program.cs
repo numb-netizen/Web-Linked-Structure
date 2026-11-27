@@ -15,7 +15,7 @@ namespace ChugcLite
     internal static class Program
     {
         public const string Product = "CHUGC Study Portal Lite";
-        public const string Version = "1.0.0-beta.2";
+        public const string Version = "1.0.0-beta.3";
         // WebView2 maps this host to the bundled directory, not to the internet.
         // This existing public origin also keeps feedback CORS narrowly scoped.
         public const string Host = "chugc.cc.cd";
