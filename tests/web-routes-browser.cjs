@@ -109,13 +109,18 @@ function quiet(result){
       if(!javaScriptEnabled){
         await cleanPage(page,'teachers','?keep=1','#board-teacher-evidence');
         await page.locator('#board-teacher-evidence a[href="#teacher-history-one"]').click();
+        await page.waitForURL(SITE_ORIGIN+'/teachers/?keep=1#teacher-history-one');
         assert.equal(page.url(),SITE_ORIGIN+'/teachers/?keep=1#teacher-history-one');
         await page.locator('.skip-link').focus();await page.keyboard.press('Enter');
+        // With JS disabled, native anchor activation can commit after keyboard.press resolves.
+        // Wait for the actual fragment navigation; do not race a synchronous page.url() read.
+        await page.waitForURL(SITE_ORIGIN+'/teachers/?keep=1#main-content');
         assert.equal(page.url(),SITE_ORIGIN+'/teachers/?keep=1#main-content');
         assert.equal(await page.locator('#main-content').evaluate(el=>el===document.activeElement),true);
         await cleanPage(page,'routine','?plan=local','#arts');
         assert.equal(await page.locator('[data-routine-panel]:visible').count(),3);
         await page.locator('#routine-tab-commerce').click();
+        await page.waitForURL(SITE_ORIGIN+'/routine/?plan=local#commerce');
         assert.equal(page.url(),SITE_ORIGIN+'/routine/?plan=local#commerce');
         await page.reload();assert.equal(await page.locator('[data-routine-panel]:visible').count(),3);
         await page.goto(SITE_ORIGIN+'/teachers.html?legacy=1#teacher-math');
