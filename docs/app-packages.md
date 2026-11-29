@@ -155,10 +155,20 @@ hashes against the independent committed record. Missing/corrupt bytes, denied
 blobs or a public manifest alone cannot pass. Only sanitized JSON evidence is
 retained, not credentials, downloaded installers or user profiles.
 
-**Current independent actual-file verification: pending the one read-only run.**
-Local isolated fixtures cover public-manifest/denied-blob, corrupt/missing bytes,
-wrong manifest digest, empty credentials and successful full download; those
-fixtures are not themselves public network verification.
+**Completed:** [independent run 46252429865](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46252429865),
+attempt 1, ran the `public-download` job successfully from reviewed tooling source
+`eaf84de45bb233efbbbf68dcb39f14d8ec10b70a`. Main-only `verify` and `publish` jobs
+were skipped. The isolated anonymous client fetched the pinned raw manifest and
+**all actual blobs**, then rehashed every restored file; all five installer
+sizes/SHA-256 exactly matched the committed Release-derived record. Both
+`anonymousManifestAccessVerified` and `anonymousDigestPinnedPullVerified` are now
+true in [the public record](../data/app-packages.json). There was no registry
+login, write, retag, native rebuild, visibility change or feedback/mail access.
+
+Local isolated fixtures separately cover public-manifest/denied-blob,
+corrupt/missing bytes, wrong manifest digest, empty credentials and a successful
+full download. They test the verifier, not public network availability; the
+linked independent run supplies the actual anonymous-download evidence.
 
 ## If GHCR visibility needs an owner action
 

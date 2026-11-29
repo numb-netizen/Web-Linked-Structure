@@ -66,5 +66,7 @@
       "releaseId": 462250433
     }
   ],
-  "anonymousDigestPinnedPullVerified": false
+  "anonymousDigestPinnedPullVerified": true,
+  "anonymousVerificationRun": "https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46252429865",
+  "anonymousVerificationToolingSource": "eaf84de45bb233efbbbf68dcb39f14d8ec10b70a"
 }

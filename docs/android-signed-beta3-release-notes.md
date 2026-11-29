@@ -40,6 +40,6 @@ Bundled reading pages/fonts, tracker, তিন routine ও বাংলা ১�
 - [পৃথক Full Windows/Linux release](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.3)
 - [পৃথক Lite Windows/Linux release](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.3)
 
-পুরোনো সব beta.1/beta.2 tags, notes, assets ও hashes অপরিবর্তিত। এই নতুন APK-কে পুরোনো debug archive-এর সঙ্গে গুলিয়ে ফেলবেন না।
+পুরোনো সব beta.1/beta.2 GitHub Release-এর tags, notes, assets ও hashes অপরিবর্তিত। এই নতুন APK-কে পুরোনো debug archive-এর সঙ্গে গুলিয়ে ফেলবেন না।
 
 GitHub Packages-এ একই পাঁচটি user-facing installer-এর download-only bundle ও digest/byte-verification-এর [আলাদা নথি](app-packages.md)। এটি runnable container নয়; Android ছাড়া Windows Full/Lite unsigned-ই আছে। [Beta.2-এর অপরিবর্তিত ঐতিহাসিক source/hash](android-signed-release-notes.md)।

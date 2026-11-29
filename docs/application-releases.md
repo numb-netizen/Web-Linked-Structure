@@ -37,6 +37,7 @@ College archive/gallery, dated Board references, native-safe clean URLs, local f
 | Website regression | [46250159581](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250159581) | Node ও mobile/desktop browser suites |
 | Producing-source Pages | [46250159482](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250159482) | source-site deployment; native publication-এর বিকল্প নয় |
 | Releases → GHCR | [46251159854](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46251159854) | public release bytes download/hash, signer/Lite recheck, upload ও authenticated digest-pinned full readback |
+| Anonymous GHCR bytes | [46252429865](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46252429865) | login/token ছাড়া pinned manifest ও actual blobs pull, সব file rehash এবং পাঁচ installer-এর independent record match; publish/staging jobs skipped |
 
 Native feedback tests **offline/mocked**। আলাদা একবারের অনুমতিপ্রাপ্ত [live test 46250190972](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250190972)-এ contact-blank form-এর একটি plain-text POST browser-readable `{accepted:true}` পেয়েছে; exact test marker-এর Gmail receipt পৃথকভাবে ব্যক্তিগতভাবে যাচাই হয়েছে। আর submission/mail access করা হয়নি। এটি সব device, contact variant, quota বা ভবিষ্যৎ delivery পরীক্ষা নয়।
 

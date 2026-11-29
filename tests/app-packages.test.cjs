@@ -194,6 +194,12 @@ test('a reviewed-branch public check cannot enter a publication context and bind
     assert.equal(record.sourceCommit,downloads[kind].sourceCommit);
   }
   assert.equal(record.installers.find(item=>item.kind==='android').sha256,android.assets.find(item=>item.file===android.file).sha256);
+  assert.equal(record.authenticatedDigestPinnedPullVerified,true);
+  assert.equal(record.anonymousManifestAccessVerified,true);
+  assert.equal(record.anonymousDigestPinnedPullVerified,true);
+  assert.equal(record.anonymousVerificationRun,`https://github.com/${repository}/actions/runs/46252429865`);
+  assert.equal(record.anonymousVerificationToolingSource,'eaf84de45bb233efbbbf68dcb39f14d8ec10b70a');
+  assert.notEqual(record.anonymousVerificationRun,record.workflowRun,'independent anonymous byte evidence is not inferred from authenticated publication');
 });
 
 test('download page exposes the exact published download-only package without replacing per-device installer links',()=>{
