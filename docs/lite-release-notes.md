@@ -1,6 +1,6 @@
 # CHUGC Study Portal Lite {{VERSION}}
 
-Full-এর পাশাপাশি নতুন feedback-সহ **Lite beta.2**। আগের Full ও Lite beta.1 releases অপরিবর্তিত আছে। এটি আলাদা ছোট **system-WebView** বিকল্প; Electron, Chromium বা ব্যক্তিগত .NET runtime bundle করা হয়নি।
+Full-এর পাশাপাশি বর্তমান private Apps Script feedback ও আলাদা ঐচ্ছিক নাম/ইমেইল ঘরসহ **Lite {{VERSION}}**। আগের প্রকাশিত Full/Lite release/tag/assets অপরিবর্তিত আছে। এটি আলাদা ছোট **system-WebView** বিকল্প; Electron, Chromium বা ব্যক্তিগত .NET runtime bundle করা হয়নি।
 
 | প্যাকেজ | ডাউনলোড | প্রকৃত archive-এর মাপ |
 | --- | --- | --- |
@@ -43,6 +43,6 @@ Request হলো `text/plain;charset=utf-8` POST-এর JSON `{title, body, sit
 - Build and native tests: {{RUN_URL}}
 - এই immutable prerelease: {{RELEASE_URL}}
 - Download page: https://chugc.cc.cd/android-app.html#lite-download
-- Full desktop apps / পুরোনো debug Android (পৃথক beta.2, অপরিবর্তিত): https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2
-- প্রধান signed Android (পৃথক, Lite signing নয়): https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2-android-signed
+- Full desktop apps / পরীক্ষামূলক debug Android (পৃথক release): https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v{{VERSION}}
+- প্রধান signed Android (পৃথক, Lite signing নয়): https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v{{VERSION}}-android-signed
 - আগের Lite beta.1 (অপরিবর্তিত): https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.1

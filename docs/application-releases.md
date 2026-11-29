@@ -1,5 +1,7 @@
 # CHUGC Study Portal: Android, Windows ও Linux
 
+**নতুন publication-এর অনুমোদিত পরিধি:** বর্তমান optional-contact source থেকে নতুন পাঁচটি user-facing installer Releases এবং download-only GHCR bundle-এ দেওয়ার [প্রক্রিয়া/যাচাই/visibility নির্দেশনা](app-packages.md)। পুরোনো release/tag/assets বা pre-policy candidate বদলাবে না। নিচের published records নতুন assets সফলভাবে প্রকাশ/যাচাই না হওয়া পর্যন্ত এগোবে না।
+
 **নতুন build প্রস্তুতি:** beta.3 / Android versionCode 3 দিয়ে পাঁচটি signed-Android/Full/Lite candidate তৈরি ও পরীক্ষা করার প্রক্রিয়া [আলাদা নথিতে](app-beta3-builds.md) আছে। এটি নতুন public release নয়; নিচের beta.2 download links এখনো প্রকাশিত সংস্করণকেই নির্দেশ করে।
 
 **ব্যবহারনীতির সীমা:** [নতুন অনুমতিনির্ভর নীতি](licensing-policy.md) শুধু প্রয়োজনীয় স্বত্ব/অনুমোদন থাকা নতুন নিজস্ব কাজে প্রযোজ্য। নিচের প্রকাশিত অ্যাপ ও `748c503` source-এর beta.3 candidates তাঁদের সঙ্গে দেওয়া আগের শর্তেই থাকে; নতুন source-এর `LICENSE` দিয়ে পুরোনো build-কে relabel করবেন না। Third-party ও আগে দেওয়া AGPL/GPL অধিকার বহাল।

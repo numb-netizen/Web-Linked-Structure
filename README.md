@@ -180,7 +180,7 @@ python3 -m http.server 8766 --bind 0.0.0.0 --directory .cache/clean-url-update/p
 
 ## CHUGC Study Portal — Android, Windows ও Linux
 
-**নতুন beta.3 build/test:** [পাঁচটি Android/Windows/Linux Full/Lite candidate তৈরির নির্দেশনা](docs/app-beta3-builds.md)। Build version ও প্রকাশিত download version আলাদা; পরীক্ষা বা version bump মানেই নতুন public release নয়।
+**Updated apps ও Packages:** নতুন current-source Android/Windows/Linux Full/Lite installerগুলো GitHub Releases এবং download-only GHCR bundle-এ প্রকাশের [নিরাপদ প্রক্রিয়া ও visibility সীমা](docs/app-packages.md)। পুরোনো [beta.3 candidate build-এর নথি](docs/app-beta3-builds.md) ঐতিহাসিক; সেগুলো বর্তমান optional-contact source নয়। Build version ও প্রকাশিত download version আলাদা; পরীক্ষা বা version bump মানেই নতুন public release নয়।
 
 এই সাইটের **নিজস্ব** অ্যাপের ডাউনলোড: https://chugc.cc.cd/android-app/ । **প্রধান Android download** এখন [release-signed beta.2](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2-android-signed): non-debuggable APK, public signer certificate, SHA-256 checksum ও source/build provenance-সহ। Windows x64 installer ও Linux x64 AppImage আগের [Full beta.2 release](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2)-এই আছে; পুরোনো debug Android ও Full/Lite beta.1/beta.2 tags/assets/hashes অপরিবর্তিত। পুরোনো Temp app-এর লিংক নয়। বিস্তারিত: [Application releases](docs/application-releases.md), [signed Android release notes](docs/android-signed-release-notes.md)।
 
@@ -268,7 +268,7 @@ Action upgrade-এ official release notes, pinned commit-এর `action.yml` run
 
 পুরোনো feedback workflow, Issue processor এবং এই সাইটের `study-feedback` source সরানো হয়েছে। অনুমোদিত live retirement শুধু Dabi-এর `study-feedback` function-এর; **queue/table/পুরোনো records, SQL history এবং Temp-এর পৃথক `feedback` service অপরিবর্তিত**। কোনো পুরোনো মতামত পড়া, publish, mark, copy বা মুছে দেওয়া হয় না। পুরোনো Full/Lite/native package-এ bundled আগের form থেকে যেতে পারে; সেগুলোর bytes/release overwrite হয়নি। নতুন মতামতের জন্য [বর্তমান অনলাইন ফর্ম](https://chugc.cc.cd/feedback.html) ব্যবহার করুন; পুরোনো progress রাখতে app/data মুছবেন না। নতুন source থেকে ভবিষ্যৎ build-এ Apps Script form থাকবে।
 
-নিরাপত্তার দুর্বলতার জন্য সাধারণ form নয়, [আগের সক্রিয় private vulnerability report](https://github.com/numb-netizen/Temp/security/advisories/new) ব্যবহার করুন (GitHub login প্রয়োজন)। [SECURITY.md](SECURITY.md) এবং [feedback transport/retirement/validation](docs/feedback-worker.md)-এ বিস্তারিত আছে। Tests-এ offline interception ও mocked response ব্যবহার হয়; production-এ test feedback বা quota-consuming request পাঠানো হয় না।
+নিরাপত্তার দুর্বলতার জন্য সাধারণ form নয়, [আগের সক্রিয় private vulnerability report](https://github.com/numb-netizen/Temp/security/advisories/new) ব্যবহার করুন (GitHub login প্রয়োজন)। [SECURITY.md](SECURITY.md) এবং [feedback transport/retirement/validation](docs/feedback-worker.md)-এ বিস্তারিত আছে। সাধারণ regression/native tests-এ offline interception ও mocked response ব্যবহার হয়; production feedback বা quota-consuming request পাঠায় না। কেবল আলাদা explicit অনুমতি পাওয়া manual-main [one-test delivery check](docs/app-packages.md#one-explicitly-consented-feedback-delivery-check) একটি চিহ্নিত anonymous feedback পাঠাতে পারে; default বন্ধ, rerun/retry নিষিদ্ধ। Browser acceptance ও exact-marker Gmail receipt আলাদাভাবে যাচাই করতে হয়।
 
 ### HSC 2027 পাঠ্যসূচি যাচাইয়ের অবস্থা
 

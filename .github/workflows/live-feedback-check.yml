@@ -1,0 +1,60 @@
+name: Check one consented live feedback
+run-name: One feedback test — ${{ inputs.test_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_id:
+        description: Unique WLS-LIVE- followed by 16 lowercase hex digits; never reuse a sent ID
+        type: string
+        required: true
+      confirmation:
+        description: Requires operator consent for ONE production form submission; never rerun
+        type: choice
+        options: [DO_NOT_SEND, SEND_ONE_TEST]
+        default: DO_NOT_SEND
+        required: true
+
+permissions:
+  contents: read
+
+# No push, timer, PR, workflow_run, signing environment or mailbox credentials.
+concurrency:
+  group: consented-live-feedback
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'numb-netizen/Web-Linked-Structure' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check explicit consent and reject reruns before loading a browser
+        env:
+          CONFIRM_ONE_FEEDBACK: ${{ inputs.confirmation }}
+          FEEDBACK_TEST_ID: ${{ inputs.test_id }}
+        run: node -e 'require("./scripts/live-feedback-check.cjs").context(process.env)'
+      - name: Install the pinned browser driver only, not mailbox access
+        run: npm install --prefix "$RUNNER_TEMP/live-check" --no-save --no-package-lock playwright-core@1.56.1
+      - name: Submit exactly once using the unchanged production form and standard CORS
+        env:
+          CONFIRM_ONE_FEEDBACK: ${{ inputs.confirmation }}
+          FEEDBACK_TEST_ID: ${{ inputs.test_id }}
+          NODE_PATH: ${{ runner.temp }}/live-check/node_modules
+          FEEDBACK_REPORT: ${{ runner.temp }}/live-feedback-result.json
+        run: node scripts/live-feedback-check.cjs
+      - name: Retain only the marked test result, never email or redirect tokens
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: live-feedback-result
+          path: ${{ runner.temp }}/live-feedback-result.json
+          if-no-files-found: ignore
+          retention-days: 7
