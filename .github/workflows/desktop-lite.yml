@@ -2,9 +2,8 @@ name: Build lightweight desktop apps
 
 on:
   push:
-    paths: ['LICENSE', 'LICENSES/**', 'THIRD-PARTY-NOTICES.txt', 'desktop-lite/**', 'site/**', 'data/lite-release.json', 'data/app-downloads.json', 'scripts/lite-release.cjs', 'scripts/app-downloads.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
-  pull_request:
-    paths: ['LICENSE', 'LICENSES/**', 'THIRD-PARTY-NOTICES.txt', 'desktop-lite/**', 'site/**', 'data/lite-release.json', 'data/app-downloads.json', 'scripts/lite-release.cjs', 'scripts/app-downloads.cjs', 'tests/*lite*', '.gitattributes', '.github/workflows/desktop-lite*']
+    branches: [main]
+    paths: ['desktop-lite/**', '.github/workflows/desktop-lite.yml']
   workflow_dispatch:
     inputs:
       prepare_release:
@@ -15,19 +14,21 @@ on:
 permissions:
   contents: read
 
+# Push checks supersede push checks only. A push must never cancel a manual signing/release.
 concurrency:
-  group: lite-package-${{ github.ref }}
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && '-manual' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - run: node scripts/lite-release.cjs --check
       - run: node --test tests/*.test.cjs
       - run: python3 -m unittest discover -s tests -p 'desktop_lite*.py' -v
@@ -40,10 +41,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Install shared system WebKit dependencies
         run: |
           sudo apt-get update
@@ -85,7 +87,7 @@ jobs:
           file=$(node -p 'require("./data/lite-release.json").linux.file')
           node scripts/lite-release.cjs --record linux "desktop-lite/dist/$file" "$RUNNER_TEMP/lite-first.json" \
             "$RUNNER_TEMP/lite-restart.json" desktop-lite/dist/LINUX-VERIFICATION.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lite-linux-package
           path: |
@@ -99,11 +101,12 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
-      - uses: actions/setup-dotnet@v4
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
       - name: Build a framework-dependent .NET Framework 4.8 app, not a runtime bundle
@@ -112,7 +115,7 @@ jobs:
       - name: Extract the actual ZIP and test offline quiz, routines and restart persistence
         shell: pwsh
         run: desktop-lite/windows/test-package.ps1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lite-windows-package
           path: |
@@ -129,13 +132,14 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - id: release
         run: node scripts/lite-release.cjs --github-output >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: lite-*-package
           path: release
@@ -143,7 +147,7 @@ jobs:
       - name: Independently verify package contents, native-tested hashes, sizes and provenance
         run: node scripts/lite-release.cjs --prepare release
       - name: Retain verified installable candidates without publishing a release
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chugc-lite-tested-candidate
           path: release/*
@@ -159,13 +163,14 @@ jobs:
       contents: write
       actions: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - id: release
         run: node scripts/lite-release.cjs --github-output >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: chugc-lite-tested-candidate
           path: release

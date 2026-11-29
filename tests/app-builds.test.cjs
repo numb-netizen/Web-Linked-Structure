@@ -35,7 +35,7 @@ test('Full and Lite candidates always receive native-verified checksums/provenan
   for(const [file,native,artifact] of [['app-release.yml','validate, android, desktop','chugc-full-tested-candidate'],['desktop-lite.yml','validate, linux, windows','chugc-lite-tested-candidate']]){
     const workflow=read('.github/workflows/'+file),candidate=job(workflow,'candidate'),draft=job(workflow,'draft');
     assert.ok(candidate.includes(`needs: [${native}]`));assert.ok(candidate.includes('contents: read'));
-    assert.ok(candidate.includes('--prepare release'));assert.ok(candidate.includes('actions/upload-artifact@v4'));
+    assert.ok(candidate.includes('--prepare release'));assert.match(candidate, /actions\/upload-artifact@[a-f0-9]{40} # v7\./);
     assert.ok(candidate.includes(`name: ${artifact}`));assert.ok(candidate.includes('retention-days: 30'));
     assert.doesNotMatch(candidate,/contents: write|gh release|secrets\.|prepare_release|^    if:/m);
     assert.ok(draft.includes('needs: candidate'));assert.ok(draft.includes('inputs.prepare_release'));

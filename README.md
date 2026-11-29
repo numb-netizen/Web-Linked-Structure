@@ -238,9 +238,31 @@ CI-তে আলাদা temporary self-signed certificate দিয়ে sign
 
 Build: Windows-এ `pwsh desktop-lite/windows/build.ps1`; Linux-এ `desktop-lite/linux/build-deb.sh`। `desktop-lite.yml` দুই আসল package install/extract করে offline quiz, routines, tracker/theme এবং **process restart-এর পর persistence** পরীক্ষা করে। Manual `prepare_release=true` কেবল draft প্রস্তুত করে; public publication আলাদাভাবে review করতে হয়। SHA-256, measured byte sizes, exact source/run ও system-engine versions release metadata-তে থাকে। [বিস্তারিত build/security/release নির্দেশনা](docs/lite-applications.md)।
 
+### GitHub Actions ব্যবহারের নিয়ম
+
+Actions-কে সবসময় চলা application backend হিসেবে ব্যবহার করা যাবে না। কোনো workflow-তে timer নেই; প্রয়োজন ছাড়া dispatch, rerun বা একই পরিবর্তনে বারবার push নয়। ব্যবহার কমানো ভবিষ্যৎ account suspension না হওয়ার নিশ্চয়তা নয়।
+
+| Workflow | কখন চলে |
+| --- | --- |
+| `site-tests.yml` | প্রাসঙ্গিক পরিবর্তনের PR, `main` push বা manual dispatch; একই branch-এর পুরোনো test run বাতিল হয়। Branch push + PR-এর দ্বৈত test run নেই। |
+| `android.yml`, `android-live-test.yml`, `android-offline-test.yml`, `android-signing.yml` | শুধু `main`-এ `android/**` বা সংশ্লিষ্ট workflow ফাইল বদলালে; অথবা manual dispatch। Heavy PR build নেই। |
+| `desktop.yml` / `desktop-lite.yml` | শুধু `main`-এ যথাক্রমে `desktop/**` / `desktop-lite/**` বা নিজের workflow বদলালে; অথবা manual dispatch। |
+| `app-release.yml` | শুধু `main`-এ `android/**`, `desktop/**` বা নিজের workflow বদলালে candidate build; অথবা manual dispatch। |
+| `pages.yml` | সাইট/deploy input-এর `main` push বা manual dispatch; এটিই একমাত্র custom Pages deploy route। পুরোনো static/Jekyll workflow deleted; Pages source হলো GitHub Actions। |
+| `feedback-issues.yml` | **শুধু manual dispatch**; নিচের OIDC identity mismatch না মেটা পর্যন্ত queue না ছুঁয়ে কারণ জানিয়ে সফলভাবে থামে। |
+| `windows-signing.yml` | শুধু manual dispatch; protected `main` signing job ও আলাদা publish অনুমোদন অপরিবর্তিত। |
+
+Automatic build/test-এর concurrency group `${{ github.workflow }}-${{ github.ref }}`; নতুন push পুরোনো push check বাতিল করে। **Signing/release-সক্ষম mixed workflow-তে manual run আলাদা `-manual` group-এ থাকে এবং বাতিল হয় না**—শুধু `cancel-in-progress` conditional করলেই একই group-এর push থেকে publication নিরাপদ হয় না। Pages deployment, manual feedback ও Windows signing-ও মাঝপথে বাতিল করা হয় না। Draft/public release কেবল আগের explicit manual input ও verification gates পেরিয়েই হয়; push থেকে কখনো publication নয়।
+
+`site/**`, README, সাধারণ tests/scripts/data বা license-only পরিবর্তনে native app স্বয়ংক্রিয় rebuild হয় না। নতুন সাইট snapshot/metadata/license notice installer-এ চাইলে owner প্রয়োজনীয় Full/Lite/Android build **একবার manual** চালাবেন; পুরোনো installer/tag/asset বদলাবেন না। Published app identity, স্থায়ী signing key, protected environment ও immutable-release পরীক্ষা অক্ষত।
+
+Action upgrade-এ official release notes, pinned commit-এর `action.yml` runtime ও ব্যবহৃত input/output যাচাই করা হয়েছে: checkout/setup-node 7, setup-java/setup-dotnet 6, artifact upload 7/download 8 এবং Pages configure 6/upload 5/deploy 5-এর Node 24-compatible সংস্করণ SHA-pinned; অ্যাপ/test-এর Node 22 অপরিবর্তিত। Gradle setup 5.0.2-ও Node 24; নতুন পৃথক caching-license terms নেওয়া হয় এমন v6-এ যাওয়া হয়নি। Android signing-এর সব Actions পূর্ণ commit SHA-তেই pinned, privileged check-only Node setup-এ implicit npm cache বন্ধ। Regression guard: `node --test tests/actions-usage.test.cjs`।
+
+এই পরিবর্তনের আগের `f5ca2a6` পর্যন্ত সম্পূর্ণ fetch করা available branch/tag/PR history-এর **৫৪টি commit ও ৮৫৪টি blob-version** স্থানীয়ভাবে scan/review করা হয়েছে (`detect-secrets` 1.5.0 এবং key/token/JWT signature checks; credential verification-এ network request নয়)। নিশ্চিত token/password/private-key leak পাওয়া যায়নি; শনাক্ত checksum, public fingerprint, secret-এর নাম, synthetic fixture ও নির্দেশনাকে credential বলা হয়নি। History rewrite করা হয়নি। Unreachable/deleted Git object, release asset-এর ভেতরের bytes বা encrypted/binary content-এর অর্থ পরীক্ষা করে সব secret অনুপস্থিত—এমন নিশ্চয়তা এই audit দেয় না।
+
 ### মতামত ও নিরাপত্তা রিপোর্ট
 
-হোমপেজের **মতামত জানাও** অংশ বা পেজের ফুটার থেকে সাইট ও Full/Lite অ্যাপের ফর্ম খোলে। GitHub লগইন ছাড়াই বিষয়/বিবরণ পাঠানো যায়; গ্রহণের নিশ্চিত বার্তা মানে Dabi-র নতুন private `study_feedback_queue`-তে রাখা হয়েছে, Issue তখনই তৈরি হয়ে গেছে নয়। এই রিপোর নির্দিষ্ট main workflow প্রায় **১৫ মিনিট অন্তর** সর্বোচ্চ পাঁচটি pending item এই রিপোর [প্রকাশ্য Issue](https://github.com/numb-netizen/Web-Linked-Structure/issues)-এ দেয়; GitHub-এর বিলম্ব/নিষ্ক্রিয়তায় বেশি সময় লাগতে পারে। ইন্টারনেট ও JavaScript লাগে; no-JS fallback-এ GitHub login প্রয়োজন।
+হোমপেজের **মতামত জানাও** অংশ বা পেজের ফুটার থেকে সাইট ও Full/Lite অ্যাপের ফর্ম খোলে। GitHub লগইন ছাড়াই বিষয়/বিবরণ পাঠানো যায়; গ্রহণের নিশ্চিত বার্তা মানে Dabi-র নতুন private `study_feedback_queue`-তে রাখা হয়েছে, Issue তখনই তৈরি হয়ে গেছে নয়। **স্বয়ংক্রিয় বা ১৫ মিনিট অন্তর Issue delivery আর নেই।** Deployed `study-feedback` v2 বর্তমানে `chugc/Web-Linked-Structure` ও `https://web.chugc.workers.dev/study-feedback-processor` গ্রহণ করে; এই worker-এর repo `numb-netizen/Web-Linked-Structure` ও audience `https://chugc.cc.cd/study-feedback-processor` মেলে না। Backend এই পরিবর্তনের scope নয়: manual workflow এখন কোনো token/queue/mark/Issue request না করে স্পষ্ট notice দেয়। Queue-এর pending feedback অক্ষত; delivery সফল হয়েছে এমন দাবি নয়। Backend owner-কে আলাদা অনুমোদিত কাজে exact repository, main `workflow_ref` ও audience মিলিয়ে তারপর সীমিত delivery job পুনরায় চালু করতে হবে—allowlist খুলে দেওয়া বা অন্য repo সেজে নয়। Delivery ফিরলে এক manual run-এ সর্বোচ্চ পাঁচটি item এই রিপোর [প্রকাশ্য Issue](https://github.com/numb-netizen/Web-Linked-Structure/issues)-এ দেওয়া যাবে। ইন্টারনেট ও JavaScript লাগে; no-JS fallback-এ GitHub login প্রয়োজন।
 
 Issue **সবার জন্য প্রকাশ্য**—ফোন/রোল/পাসওয়ার্ড/ব্যক্তিগত তথ্য বা নিরাপত্তার দুর্বলতা লিখবেন না। পুরো CHUGC সাইট ও অ্যাপ মিলিয়ে ঘণ্টায় সর্বোচ্চ **৫টি** গ্রহণ হয়; এটি সম্পূর্ণ anti-spam নয়। ব্যর্থতা/429-এ লেখা থাকে, pending অবস্থায় duplicate submit বন্ধ, আর পাঠানোর সময় লেখা বদলালে success-এও নতুন লেখা মুছে না। সংযোগ বিচ্ছিন্ন হলে গৃহীত হয়েছে কি না অনিশ্চিত হতে পারে; form আবার পাঠালে duplicate হতে পারে। Worker-এর stable UUID marker প্রকাশের পরে mark ব্যর্থ হলেও পুনরায় Issue তৈরি কমায়।
 

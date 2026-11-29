@@ -31,15 +31,19 @@ test('non-owner worker exits before token/queue/issue requests; authorized deliv
   } finally { global.fetch = oldFetch; process.env = oldEnv; }
 });
 
-test('only the separately scoped main delivery job has issue/OIDC permissions and a modest schedule', () => {
+test('manual feedback workflow keeps exact ownership and pauses safely without broadening OIDC access', () => {
   const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   const source = read('.github/workflows/feedback-issues.yml');
   const triggers = source.slice(source.indexOf('\non:'), source.indexOf('\npermissions:'));
   assert.match(triggers, /workflow_dispatch:/);
-  assert.match(triggers, /cron: '7,22,37,52 \* \* \* \*'/);
+  assert.doesNotMatch(triggers, /schedule:|cron:/);
   assert.doesNotMatch(triggers, /push:|pull_request/);
   const diagnostic = source.slice(source.indexOf('  diagnostic:'), source.indexOf('  deliver:'));
   assert.doesNotMatch(diagnostic, /id-token: write|issues: write|GITHUB_TOKEN:/);
+  const pausedDelivery = source.slice(source.indexOf('  deliver:'));
+  assert.doesNotMatch(pausedDelivery, /id-token: write|issues: write|GITHUB_TOKEN:|node scripts\/process-feedback/);
+  assert.match(pausedDelivery, /Feedback delivery is paused/);
+  assert.match(pausedDelivery, /all pending feedback is preserved/);
   assert.match(source, /if: github.repository == 'numb-netizen\/Web-Linked-Structure' && github.ref == 'refs\/heads\/main'/);
   assert.doesNotMatch(source, /continue-on-error|\|\| true|actions\/github-script/);
   const processor = read('scripts/process-feedback.cjs');
