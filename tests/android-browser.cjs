@@ -130,6 +130,14 @@ const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl(
       assert.equal(await page.locator('#feedback-website').getAttribute('tabindex'), '-1');
       assert.equal(await page.locator('a[href*="/issues"]').count(), 0, 'no ordinary-feedback public Issue fallback');
       assert.match(await page.locator('#feedback-privacy-notice').textContent(), /শুধু সাইট পরিচালকের কাছে যায়/);
+      assert.match(await page.locator('#feedback-privacy-notice').textContent(), /চাইলে নাম ও ইমেইল দিতে পারো/);
+      for (const field of ['name','email']) {
+        assert.equal(await page.locator('#feedback-'+field).isVisible(), true);
+        assert.equal(await page.locator('#feedback-'+field).getAttribute('required'), null);
+      }
+      assert.equal(await page.locator('#feedback-email').getAttribute('type'),'email');
+      await page.locator('#feedback-name').focus(); await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#feedback-email').evaluate(input => input === document.activeElement),true);
       await page.evaluate(() => document.fonts.ready);
       await page.context().setOffline(true); // Fail closed if any mock/interception is missed.
       await page.locator('#feedback-title-input').fill('ট্র্যাকারের সমস্যা');
@@ -148,13 +156,38 @@ const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl(
       assert.match(await page.locator('#feedback-status').textContent(), /শুধু সাইট পরিচালকের কাছে/);
       assert.equal(await page.locator('#feedback-body').inputValue(), '');
       assert.equal(submissions.length, 2); assert.equal(responses.length, 2);
+      await page.locator('#feedback-title-input').fill('যোগাযোগের পরীক্ষা');
+      await page.locator('#feedback-body').fill('শুধু offline intercepted পরীক্ষা।');
+      await page.locator('#feedback-name').fill('পরীক্ষার নাম');
+      await page.locator('#feedback-email').fill('not-an-address');
+      await page.locator('.feedback-form button').click();
+      assert.equal(await page.locator('#feedback-email').evaluate(input => input.validity.typeMismatch),true);
+      assert.equal(submissions.length,2,'invalid optional email must not submit');
+      const fixtureEmail = ['feedback-fixture','example.invalid'].join(String.fromCharCode(64));
+      await page.locator('#feedback-email').fill(fixtureEmail);
+      const [contactRequest] = await Promise.all([
+        page.waitForRequest(req => req.url() === endpoint && req.method() === 'POST'),
+        page.locator('.feedback-form button').click()
+      ]);
+      assert.deepEqual(JSON.parse(contactRequest.postData()), {title:'যোগাযোগের পরীক্ষা',
+        body:'শুধু offline intercepted পরীক্ষা।\n\nযোগাযোগ (ঐচ্ছিক)\nনাম: পরীক্ষার নাম\nইমেইল: '+fixtureEmail,
+        site:'WLS',page:'/feedback.html',website:''});
+      await page.locator('#feedback-status').getByText('তোমার মতামত গ্রহণ করা হয়েছে।',{exact:false}).waitFor();
+      assert.equal(await page.locator('#feedback-name').inputValue(),'');
+      assert.equal(await page.locator('#feedback-email').inputValue(),'');
+      assert.equal(await page.locator('#feedback-length').textContent(),'যোগাযোগের তথ্যসহ ০ / ৫০০ অক্ষর।');
+      assert.equal(submissions.length,3); assert.equal(responses.length,3);
       if (width === 360) {
         feedbackStatus = 429; feedbackResult = {error:'rate_limit'};
         await page.locator('#feedback-title-input').fill('আরেকটি পরীক্ষা');
         await page.locator('#feedback-body').fill('কেবল intercepted quota পরীক্ষা।');
+        await page.locator('#feedback-name').fill('পরীক্ষার নাম');
+        await page.locator('#feedback-email').fill(fixtureEmail);
         await page.locator('.feedback-form button').click();
         await page.locator('#feedback-status').getByText('এক ঘণ্টা পরে আবার চেষ্টা করো', {exact:true}).waitFor();
         assert.equal(await page.locator('#feedback-body').inputValue(), 'কেবল intercepted quota পরীক্ষা।');
+        assert.equal(await page.locator('#feedback-name').inputValue(),'পরীক্ষার নাম');
+        assert.equal(await page.locator('#feedback-email').inputValue(),fixtureEmail);
       }
       await page.locator('.theme-toggle').click();
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
@@ -199,6 +232,8 @@ const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl(
       await page.goto('http://127.0.0.1:8765/feedback.html');
       assert.equal(await page.locator('.feedback-form button').isDisabled(), true);
       assert.match(await page.locator('noscript').textContent(), /JavaScript চালু করে/);
+      assert.equal(await page.locator('#feedback-name').isVisible(),true);
+      assert.equal(await page.locator('#feedback-email').isVisible(),true);
       assert.equal(await page.locator('a[href*="/issues"]').count(), 0);
       assert.equal(await page.locator('#feedback-website').isHidden(), true);
       await page.close();

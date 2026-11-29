@@ -49,5 +49,22 @@ test('feedback exposes no recipient address, token or public issue fallback whil
   assert.ok(html.includes('সক্রিয় Temp'));
   assert.doesNotMatch(js + html, /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|mailto:|GITHUB_TOKEN|SERVICE_ROLE_KEY|supabase/i);
   for (const token of ["credentials:'omit'", "redirect:'follow'", '15000', 'button.disabled', 'form.reset()']) assert.ok(js.includes(token), token);
-  assert.match(html, /assets\/feedback\.js\?v=4/);
+  assert.match(html, /assets\/feedback\.js\?v=5/);
+});
+
+
+test('name/email are separate labeled optional fields with opt-in contact wording and a shared budget hint', () => {
+  const html=read('feedback.html');
+  for (const [field,type,maximum] of [['name','text',80],['email','email',254]]) {
+    const input=html.match(new RegExp('<input[^>]*id="feedback-'+field+'"[^>]*>'))[0];
+    assert.ok(input.includes('name="'+field+'"') && input.includes('type="'+type+'"'));
+    assert.ok(input.includes('maxlength="'+maximum+'"')); assert.doesNotMatch(input,/\brequired\b/);
+    assert.ok(html.includes('<label for="feedback-'+field+'">'));
+    assert.ok(input.includes('aria-describedby="feedback-contact-help feedback-length"'));
+  }
+  assert.ok(html.includes('চাইলে নাম ও ইমেইল দিতে পারো'));
+  assert.ok(html.includes('না দিলেও মতামত পাঠানো যাবে'));
+  assert.ok(html.includes('মতামত ও ঐচ্ছিক যোগাযোগের তথ্য (লেবেলসহ) মিলিয়ে সর্বোচ্চ ৫০০ অক্ষর'));
+  assert.doesNotMatch(html,/ব্যক্তিগত তথ্য (?:লিখো না|দিও না|নয়)/);
+  assert.match(html,/পাসওয়ার্ড, গোপন তথ্য বা অন্যের যোগাযোগের তথ্য দিও না/);
 });
