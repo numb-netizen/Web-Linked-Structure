@@ -47,10 +47,14 @@ FEEDBACK
 Use the current in-app feedback page or https://chugc.cc.cd/feedback.html .
 Internet and JavaScript are required; no account login is needed. Feedback goes
 only to the site operator through Google Apps Script, not automatic public Issues.
-Do not include personal data, credentials or security vulnerabilities. A confirmed
-accepted response is required; rate limits ask you to try again after one hour.
+Separate name/email fields are OPTIONAL if you want the operator to contact you;
+leaving both blank still works and a reply is not guaranteed. Do not include
+credentials, secrets, someone else's contact data or security vulnerabilities.
+A confirmed accepted response is required; rate limits ask you to try after one hour.
 Failures/timeouts keep the text. Retrying a lost response can create duplicates.
 Only title/body, site code WLS, current pathname and the hidden honeypot are sent.
+Entered optional contact is appended to body, not extra JSON fields. Body including
+contact/labels is limited to 500 characters; the counter shows this, with no truncation.
 No tracker, quiz, profile, URL query or fragment is collected by this form.
 Old published packages may still contain the retired form; use the current online
 form rather than uninstalling or clearing old app data. Old releases are unchanged.

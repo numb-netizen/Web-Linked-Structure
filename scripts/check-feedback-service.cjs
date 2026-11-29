@@ -18,6 +18,12 @@ function checkService(read = file => fs.readFileSync(path.join(__dirname, '..', 
   assert.doesNotMatch(js, /application\/json|no-cors|supabase|GITHUB_TOKEN|SERVICE_ROLE_KEY|innerHTML|mailto:/i);
   assert.match(html, /<div hidden aria-hidden="true">[\s\S]*?name="website"[^>]*tabindex="-1"/);
   assert.ok(html.includes('শুধু সাইট পরিচালকের কাছে'));
+  for (const [field,type] of [['name','text'],['email','email']]) {
+    const input = html.match(new RegExp('<input[^>]*name="'+field+'"[^>]*>'));
+    assert.ok(input && input[0].includes('type="'+type+'"'), 'missing separate optional '+field+' input');
+    assert.doesNotMatch(input[0], /\brequired\b/, field+' must remain optional');
+  }
+  assert.ok(html.includes('না দিলেও মতামত পাঠানো যাবে'));
   assert.doesNotMatch(html, /github\.com\/[^\s"<>]+\/issues|প্রকাশ্য.*Issue|mailto:/i);
   assert.doesNotMatch(js + html, /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   for (const guard of ['if (offline', 'method == "POST"', 'method != "GET"', '"script.googleusercontent.com"', '"/macros/echo"',

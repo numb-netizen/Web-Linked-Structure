@@ -10,19 +10,23 @@
     var button = form && form.querySelector('button[type="submit"]');
     var endpoint = 'https://script.google.com/macros/s/AKfycbw3tHCOgdv2brR87JVGsVRZuXZJgn1IpvnbTUnnEBWFLz_t72gqwdGFbe3HLa-LOe22/exec';
     var realFetch = window.fetch;
+    var fixtureEmail = ['feedback-fixture','example.invalid'].join(String.fromCharCode(64));
+    var expectContact = false;
     function check(value, message) { if (!value) throw Error(message); }
-    function fill() { form.elements.title.value = 'অ্যাপ পরীক্ষার মতামত'; form.elements.body.value = 'শুধু বিচ্ছিন্ন পরীক্ষায়: <b>@name</b> & বাংলা।'; form.elements.website.value = ''; }
+    function fill() { form.elements.title.value = 'অ্যাপ পরীক্ষার মতামত'; form.elements.body.value = 'শুধু বিচ্ছিন্ন পরীক্ষায়: <b>@name</b> & বাংলা।'; form.elements.website.value = ''; form.elements.name.value = ''; form.elements.email.value = ''; expectContact = false; }
+    function fillContact() { form.elements.name.value = 'অ্যাপ পরীক্ষক'; form.elements.email.value = fixtureEmail; expectContact = true; }
     function send() { form.dispatchEvent(new Event('submit', {bubbles:true, cancelable:true})); }
     async function settled() {
       for (var n = 0; n < 200 && button.disabled; n++) await new Promise(function (resolve) { setTimeout(resolve, 25); });
       check(!button.disabled, 'feedback request did not finish');
     }
-    function retained() { check(form.elements.body.value.indexOf('শুধু বিচ্ছিন্ন') === 0, 'failed submit erased text'); }
+    function retained() { check(form.elements.body.value.indexOf('শুধু বিচ্ছিন্ন') === 0, 'failed submit erased text'); if (expectContact) check(form.elements.name.value === 'অ্যাপ পরীক্ষক' && form.elements.email.value === fixtureEmail, 'failed submit erased optional contact'); }
     try {
       check(form && status && button && !button.disabled, 'bundled feedback form is not ready');
       check(document.querySelector('.feedback-next a').getAttribute('href') === 'index.html', 'feedback must not link to public issue submission');
       check(document.querySelector('.feedback-security a').href === 'https://github.com/numb-netizen/Temp/security/advisories/new', 'wrong private security destination');
       check(document.getElementById('feedback-website').closest('[hidden]'), 'honeypot must be hidden');
+      check(!form.elements.name.required && !form.elements.email.required && form.elements.email.type === 'email', 'contact must be separate and optional');
       // All harnesses deny this one real outbound request BEFORE it can leave.
       fill(); send(); await settled(); retained();
       check(status.textContent.indexOf('নিশ্চিত হওয়া যায়নি') >= 0, 'offline request falsely reported success');
@@ -35,6 +39,8 @@
         var data = JSON.parse(options.body);
         check(Object.keys(data).sort().join(',') === 'body,page,site,title,website', 'unexpected data collection');
         check(data.title === 'অ্যাপ পরীক্ষার মতামত' && data.body.indexOf('শুধু বিচ্ছিন্ন') === 0, 'payload changed');
+        if (expectContact) check(data.body.indexOf('\n\nযোগাযোগ (ঐচ্ছিক)\nনাম: অ্যাপ পরীক্ষক\nইমেইল: ' + fixtureEmail) > 0, 'optional contact missing from message body');
+        else check(data.body.indexOf('যোগাযোগ (ঐচ্ছিক)') < 0, 'blank contact must stay anonymous');
         check(data.site === 'WLS' && data.page === location.pathname && data.website === '', 'page or honeypot missing');
         if (mode === 'offline') throw new TypeError('mock network failure');
         if (mode === 'pending') return new Promise(function (resolve) { finish = resolve; });
@@ -44,18 +50,22 @@
       };
       fill(); send(); await settled();
       check(status.textContent.indexOf('গ্রহণ করা হয়েছে') >= 0 && form.elements.body.value === '', 'accepted response not handled');
+      fill(); fillContact(); send(); await settled();
+      check(form.elements.name.value === '' && form.elements.email.value === '', 'accepted contact was not reset');
       for (var value of ['quota', 429, 400, 503, 'offline', 'invalid']) {
-        mode = value; fill(); send(); await settled(); retained();
+        mode = value; fill(); fillContact(); send(); await settled(); retained();
         check(status.textContent.indexOf('গ্রহণ করা হয়েছে') < 0, 'failure falsely reported success');
         if (mode === 429 || mode === 'quota') check(status.textContent === 'এক ঘণ্টা পরে আবার চেষ্টা করো', 'quota message missing');
       }
-      mode = 'pending'; fill(); var before = calls; send(); send();
+      mode = 'pending'; fill(); fillContact(); var before = calls; send(); send();
       check(calls === before + 1 && button.disabled, 'duplicate in-flight submission');
       form.elements.body.value = 'আমার নতুন লেখা';
+      form.elements.email.value = ['changed-fixture','example.invalid'].join(String.fromCharCode(64));
       finish(new Response('{"accepted":true}', {status:200, headers:{'content-type':'application/json'}}));
       await settled();
       check(form.elements.body.value === 'আমার নতুন লেখা', 'in-flight edits were erased');
-      check(calls === 8, 'unexpected number of mocked submissions');
+      check(form.elements.email.value !== fixtureEmail && status.textContent.indexOf('পরিবর্তনগুলো পাঠানো হয়নি') >= 0, 'new contact must remain visibly unsent');
+      check(calls === 9, 'unexpected number of mocked submissions');
       form.reset(); status.textContent = '';
       window.__feedbackSmokePassed = true;
     } finally { window.fetch = realFetch; }

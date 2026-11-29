@@ -11,15 +11,34 @@ The client uses `fetch` POST with **`Content-Type: text/plain;charset=utf-8`**, 
 `application/json`. The body is still JSON, with exactly these fields:
 
 - `title`: trimmed subject, at most 120 characters.
-- `body`: trimmed feedback, at most 500 characters.
+- `body`: trimmed feedback plus any voluntarily supplied contact block, at most
+  500 characters in total, including its labels and line breaks.
 - `site`: fixed `WLS`.
 - `page`: only `location.pathname`, never the full URL, query or fragment.
 - `website`: the hidden, non-focusable honeypot input's value, normally empty.
 
-There is no automatic GitHub Issue, contact/account field, address, credential,
-attachment, tracker/quiz answer, profile read or telemetry added by this form.
+The separate **name** and **email** inputs are optional: users can leave either
+or both blank. The page says users may supply them if they want the site operator
+to contact them; providing them does not guarantee a reply. A supplied name is
+limited to 80 characters and email to 254, with native email-format validation.
+Nonempty values are appended as labeled plain text under `যোগাযোগ (ঐচ্ছিক)` in
+`body`, rather than adding unsupported API keys or requiring a backend change.
+Blank contact adds no block and keeps the anonymous request unchanged. The
+existing **500-character total body budget** includes contact labels and line
+breaks; a visible Bengali counter explains it, and overflow is rejected without
+truncating or erasing any text. Feedback text itself is still required.
+
+There is no automatic GitHub Issue, account/attachment field, profile read,
+tracker/quiz answer collection or telemetry. Only contact explicitly entered in
+these optional inputs is included; the form does not read a browser profile,
+store a contact draft, or start a request as users type. No recipient address or
+literal example address is added to shipped form code or placeholders. Synthetic
+contact fixtures are constructed only in isolated test memory, never submitted
+to the production deployment.
+
 The page, metadata and success notice say feedback goes only to the site operator.
-Do not submit personal information or security vulnerabilities. The established
+Do not submit passwords, secrets, someone else's contact data or security
+vulnerabilities. The established
 same-owner [private vulnerability-report route](https://github.com/numb-netizen/Temp/security/advisories/new)
 is retained separately and requires GitHub login. Without JavaScript, the form
 stays disabled and explains how to enable it; it does not fall back to a public
@@ -33,7 +52,10 @@ Issue or pretend to send privately.
 - Invalid/non-JSON/empty/unconfirmed responses, server/network failures and the
   15-second timeout do not claim acceptance and do not erase the text.
 - A disabled submit button prevents concurrent duplicate requests. Edits made
-  while a request is pending, even whitespace-only edits, survive its response.
+  while a request is pending, including name/email or whitespace-only edits,
+  survive its response. A successful acknowledgement then explicitly says those
+  later changes were not sent, so a newly edited contact is not mistaken for a
+  delivered contact. Acceptance resets all inputs only when none were changed.
 - Credentials are omitted and referrer information is suppressed. Standard CORS
   stays enabled; there is no `no-cors`/opaque-response workaround. Redirects must
   be followed because Apps Script ContentService serves JSON from a Google
@@ -101,7 +123,8 @@ gates remain in place.
    generator and browser tests with all external requests intercepted.
 2. Validate the exact plain-text POST/body and Google redirect with mocked
    browser responses. Cover `{accepted:true}`, HTTP-200 rate limits, failures,
-   timeout, honeypot forwarding, duplicate prevention and in-flight edits.
+   timeout, honeypot forwarding, anonymous/optional contact, email validation,
+   total-length boundaries, duplicate prevention and in-flight contact edits.
 3. Merge only after applicable CI succeeds; verify the exact-source Pages deploy.
 4. Remove only the approved live `study-feedback` function and list function
    metadata again to confirm the separate Temp function remains. Never query or
