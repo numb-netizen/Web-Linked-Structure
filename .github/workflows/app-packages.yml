@@ -45,6 +45,8 @@ env:
   ANDROID_RUN: ${{ inputs.android_run }}
   FULL_RUN: ${{ inputs.full_run }}
   LITE_RUN: ${{ inputs.lite_run }}
+  PACKAGE_MODE: ${{ inputs.mode }}
+  CONFIRM_PACKAGE_PUBLISH: ${{ inputs.confirm_publish }}
 
 jobs:
   verify:

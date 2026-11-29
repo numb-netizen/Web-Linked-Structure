@@ -59,8 +59,11 @@ The read-only job checks:
 - The APK's non-debuggable identity, pinned persistent signer, public certificate,
   tested payload and release provenance using the public verification tools.
 - The exact source snapshot/notices in both Lite packages and both native
-  first-launch/restart reports. Changes to packaged inputs since the source are
-  rejected. A publishing-tool/docs-only commit does not force another app build.
+  first-launch/restart reports. New publication rejects changed packaged inputs
+  since the source. Verification-only mode instead compares preserved bytes to
+  an isolated archive of their exact producing source, so later download-page
+  updates do not prevent a visibility recheck. No branch is switched or created.
+  A publishing-tool/docs-only commit does not force another app build.
 
 Only the verified public five-installer bundle passes to a second job with
 `packages: write`. It uses a short-lived repository workflow token through stdin,

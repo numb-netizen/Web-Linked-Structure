@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
 const crypto=require('node:crypto');
-const {inputs,manualContext,names,tagFor,validateRun,validateRelease,verifyFiles,validateBuild,verifyBundle,
+const {inputs,manualContext,operationMode,names,tagFor,validateRun,validateRelease,verifyFiles,validateBuild,verifyBundle,
   absentTag,validateManifest,registry,artifactType}=require('../scripts/app-packages.cjs');
 const config=require('../data/app-release.json');
 const signer=require('../data/android-signed-release.json').android.certificateSha256;
@@ -25,6 +25,9 @@ const build=kind=>kind==='android'?{schemaVersion:1,repository,version,sourceCom
 test('package publisher accepts only strict current-source run IDs and manually dispatched main',()=>{
   const env={SOURCE_COMMIT:sourceCommit,ANDROID_RUN:'101',FULL_RUN:'102',LITE_RUN:'103'};
   assert.deepEqual(inputs(env),expected);
+  assert.equal(operationMode({PACKAGE_MODE:'verify_existing'}),'verify_existing');
+  assert.equal(operationMode({PACKAGE_MODE:'publish',CONFIRM_PACKAGE_PUBLISH:'true'}),'publish');
+  for(const value of [{PACKAGE_MODE:'publish'}, {PACKAGE_MODE:'publish',CONFIRM_PACKAGE_PUBLISH:'false'}, {PACKAGE_MODE:'anything'}]) assert.throws(()=>operationMode(value));
   for(const patch of [{SOURCE_COMMIT:'main'},{ANDROID_RUN:'0'},{FULL_RUN:'102; echo wrong'},{LITE_RUN:''}]) assert.throws(()=>inputs({...env,...patch}));
   const context={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:repository,GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'workflow_dispatch',
     GITHUB_WORKFLOW_REF:`${repository}/.github/workflows/app-packages.yml@refs/heads/main`};
@@ -139,6 +142,8 @@ test('GHCR workflow is manual main, noncancelling, write-minimal and does not re
   assert.equal((workflow.match(/packages: write/g)||[]).length,1);
   assert.doesNotMatch(workflow,/\n  (?:push|pull_request|schedule|workflow_run):|secrets\.|contents: write|id-token:|environment: android-signing|npm run dist|gradlew/);
   assert.match(source,/Refusing an existing tag/);assert.match(source,/anonymousPullVerified/);
+  assert.match(source,/if \(mode==='publish'\) command\('git',\['diff'/);
+  assert.match(source,/\['archive','--format=tar',expected\.sourceCommit\]/);
   assert.match(source,/verify-output/);assert.match(source,/verifyWindowsTree/);assert.match(source,/verifyLinuxPackage/);
   assert.doesNotMatch(source,/--clobber|release edit|release create|:latest|create-key|provision\(/);
 });

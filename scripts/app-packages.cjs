@@ -40,6 +40,11 @@ function manualContext(env) {
   assert.equal(env.GITHUB_REF,'refs/heads/main'); assert.equal(env.GITHUB_EVENT_NAME,'workflow_dispatch');
   assert.equal(env.GITHUB_WORKFLOW_REF,`${repository}/.github/workflows/app-packages.yml@refs/heads/main`);
 }
+function operationMode(env) {
+  assert.ok(['publish','verify_existing'].includes(env.PACKAGE_MODE));
+  if (env.PACKAGE_MODE==='publish') assert.equal(env.CONFIRM_PACKAGE_PUBLISH,'true','Explicit publication approval required.');
+  return env.PACKAGE_MODE;
+}
 function names(kind, version=config.version) {
   const full=`CHUGC-Study-Portal-${version}`, light=`CHUGC-Study-Portal-Lite-${version}`;
   if (kind==='android') return [`${full}-android-release.apk`,'ANDROID-VERIFICATION.txt','ANDROID-SIGNING-CERT.der','BUILD-INFO.json','SHA256SUMS.txt'];
@@ -123,14 +128,23 @@ function validateBuild(info, kind, expected, assets) {
 }
 function readJson(file) { return JSON.parse(fs.readFileSync(file,'utf8')); }
 async function stage(directory, expected) {
-  require('./app-release.cjs').checkConfiguration(); require('./lite-release.cjs').checkConfiguration();
+  const mode=operationMode(process.env);
   command('git',['merge-base','--is-ancestor',expected.sourceCommit,'HEAD'],{cwd:root});
-  command('git',['diff','--exit-code',expected.sourceCommit,'HEAD','--','site','android','desktop','desktop-lite','LICENSE','LICENSES',
+  if (mode==='publish') command('git',['diff','--exit-code',expected.sourceCommit,'HEAD','--','site','android','desktop','desktop-lite','LICENSE','LICENSES',
     'THIRD-PARTY-NOTICES.txt','data/app-release.json','data/lite-release.json','scripts/license-policy.cjs','scripts/offline-manifest.cjs'],{cwd:root});
   const website=api(`repos/${repository}/actions/workflows/site-tests.yml/runs?head_sha=${expected.sourceCommit}&status=success&per_page=100`);
   assert.ok(website.workflow_runs.some(run=>run.head_sha===expected.sourceCommit && run.head_branch==='main'
     && run.status==='completed' && run.conclusion==='success'),'Exact-source main website regression must pass.');
   fs.mkdirSync(directory,{recursive:false});
+  // Verify historical bytes against their EXACT producing snapshot, not a later
+  // download-page update. Publication still rejects changed packaged inputs above.
+  const nativeRoot=path.join(directory,'native-source'), archive=path.join(directory,'native-source.tar');
+  fs.mkdirSync(nativeRoot);
+  fs.writeFileSync(archive,command('git',['archive','--format=tar',expected.sourceCommit],
+    {cwd:root,encoding:null,maxBuffer:128*1024**2}));
+  command('tar',['-xf',archive,'-C',nativeRoot]);
+  require(path.join(nativeRoot,'scripts/app-release.cjs')).checkConfiguration();
+  require(path.join(nativeRoot,'scripts/lite-release.cjs')).checkConfiguration();
   const bundle=path.join(directory,'bundle'); fs.mkdirSync(bundle);
   const records={}, files=[];
   const add = (source, name) => { assert.match(name,/^[A-Za-z0-9_.-]+$/); fs.copyFileSync(source,path.join(bundle,name),fs.constants.COPYFILE_EXCL); };
@@ -151,12 +165,12 @@ async function stage(directory, expected) {
     if (kind==='android') {
       // Reverify the PUBLIC non-debuggable APK/certificate/payload. No signing secrets.
       command('python3',['scripts/android_signing.py','verify-output','--directory',destination,
-        '--fingerprint',signed.android.certificateSha256],{cwd:root,env:{...process.env,GITHUB_SHA:expected.sourceCommit}});
+        '--fingerprint',signed.android.certificateSha256],{cwd:nativeRoot,env:{...process.env,GITHUB_SHA:expected.sourceCommit}});
       for (const file of [info.file,'ANDROID-VERIFICATION.txt','ANDROID-SIGNING-CERT.der']) add(path.join(destination,file),file);
     } else if (kind==='full') {
       for (const item of info.artifacts.filter(item=>item.platform!=='android')) add(path.join(destination,item.file),item.file);
     } else {
-      const {verifyWindowsTree,verifyLinuxPackage,verifyReport}=require('./lite-release.cjs');
+      const {verifyWindowsTree,verifyLinuxPackage,verifyReport}=require(path.join(nativeRoot,'scripts/lite-release.cjs'));
       const windowsTree=path.join(directory,'windows-tree'); fs.mkdirSync(windowsTree);
       // Native candidate verification already rejected traversal/symlinks; recheck before extraction too.
       const entries=command('unzip',['-Z1',path.join(destination,lite.windows.file)]).trim().split(/\r?\n/);
@@ -236,8 +250,7 @@ function validateManifest(manifest,assets) {
 }
 async function publish(directory, env=process.env) {
   manualContext(env);
-  assert.ok(['publish','verify_existing'].includes(env.PACKAGE_MODE));
-  if (env.PACKAGE_MODE==='publish') assert.equal(env.CONFIRM_PACKAGE_PUBLISH,'true','Explicit publication approval required.');
+  operationMode(env);
   const {info,assets}=await verifyBundle(directory);
   assert.equal(info.sourceCommit,env.SOURCE_COMMIT);
   const registryConfig=path.join(env.RUNNER_TEMP,'oras-auth.json');
@@ -279,7 +292,7 @@ async function publish(directory, env=process.env) {
   if (!anonymousPullVerified) console.log('::warning::GHCR upload verified, but anonymous access is not verified. New personal packages default to private; owner visibility action may be required.');
   return result;
 }
-module.exports={inputs,manualContext,names,tagFor,validateRun,validateRelease,verifyFiles,validateBuild,verifyBundle,absentTag,validateManifest,registry,artifactType};
+module.exports={inputs,manualContext,operationMode,names,tagFor,validateRun,validateRelease,verifyFiles,validateBuild,verifyBundle,absentTag,validateManifest,registry,artifactType};
 if (require.main===module) (async()=>{
   const [operation,directory]=process.argv.slice(2); manualContext(process.env);
   assert.ok(directory && path.resolve(directory)!==root);
