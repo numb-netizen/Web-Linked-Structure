@@ -43,31 +43,16 @@ Linux profile: $XDG_DATA_HOME/chugc-study-portal-lite (normally ~/.local/share/.
 The smaller download does not guarantee lower RAM use or a smaller total install
 when system dependencies are missing.
 
-FEEDBACK (BETA.2)
-Use the in-app feedback page or https://chugc.cc.cd/feedback.html . Internet and
-JavaScript are required; no GitHub login is needed to submit. Your title/body
-will be PUBLIC Issues in numb-netizen/Web-Linked-Structure. Do not include personal
-data, passwords or security vulnerabilities. The whole CHUGC site/apps share a
-five-per-hour limit; queued Issues are processed about every 15 minutes (may delay).
-On failure the text remains; retrying after a lost response can enqueue duplicates.
+FEEDBACK
+Use the current in-app feedback page or https://chugc.cc.cd/feedback.html .
+Internet and JavaScript are required; no account login is needed. Feedback goes
+only to the site operator through Google Apps Script, not automatic public Issues.
+Do not include personal data, credentials or security vulnerabilities. A confirmed
+accepted response is required; rate limits ask you to try again after one hour.
+Failures/timeouts keep the text. Retrying a lost response can create duplicates.
+Only title/body, site code WLS, current pathname and the hidden honeypot are sent.
+No tracker, quiz, profile, URL query or fragment is collected by this form.
+Old published packages may still contain the retired form; use the current online
+form rather than uninstalling or clearing old app data. Old releases are unchanged.
 Security reports: https://github.com/numb-netizen/Temp/security/advisories/new
 (already-enabled same-owner private Temp route; GitHub login required).
-Temp's old queue/worker and all beta.1 releases
-are unchanged. Older bundled forms may still use that old destination.
-
-Source, checksums and platform requirements:
-https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.3
-https://chugc.cc.cd/android-app.html#lite-download
-
-USE AND LICENSING
-Permission-based / all rights reserved only for authorized, rights-controlled
-original material. Personal study, official app use and link sharing are allowed.
-Copying, modification, redistribution, rehosting and commercial use of material
-within that scope need prior written permission unless another applicable license
-already allows them. This is not a blanket proprietary claim over the source tree.
-See LICENSE.txt (Windows) or the package copyright file (Linux) for the full notice.
-THIRD-PARTY-NOTICES.txt and LICENSE-AGPL-3.0-legacy.txt preserve other applicable
-rights. Earlier AGPL/GPL grants, inherited material without relicensing permission,
-third-party licenses and pre-policy releases/builds remain under their original terms.
-The in-app footer's usage/license link works offline; no progress/profile change
-or acceptance tracking is added. Check BUILD-INFO.json for each build's source SHA.

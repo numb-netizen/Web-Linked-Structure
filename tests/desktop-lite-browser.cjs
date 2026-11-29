@@ -7,6 +7,7 @@ const path = require('node:path');
 const {chromium} = require('playwright-core');
 const checks = require('../desktop-lite/smoke-checks.json');
 const BASE = 'http://127.0.0.1:8765/';
+const {endpoint} = require('../scripts/check-feedback-service.cjs');
 const windows = fs.readFileSync(path.resolve(__dirname,'../desktop-lite/windows/Program.cs'),'utf8').match(/public const string Origin = "([^"]+)";/)[1];
 (async () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'chugc-lite-browser-'));
@@ -42,7 +43,7 @@ const windows = fs.readFileSync(path.resolve(__dirname,'../desktop-lite/windows/
           assert.equal(await page.evaluate(expression), true, platform+': '+checks[i].name);
         }
         assert.deepEqual(errors, []);assert.deepEqual(missing, [],'the native fixture must not need generated web routes');
-        assert.deepEqual(external, ['https://cciwbmtmlrlgpgewiaqk.supabase.co/functions/v1/study-feedback/submit'],
+        assert.deepEqual(external, [endpoint],
           'only the intentional offline feedback probe was attempted, intercepted and aborted; no production submission');
         console.log(`PASS ${platform} shared native Lite smoke expressions; process restart = ${restart}; unchanged flat URLs/origin`);
       } finally { await context.unrouteAll({behavior:'wait'}); await context.close(); }

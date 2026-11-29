@@ -1,26 +1,31 @@
 'use strict';
-// Read-only public contract probe, run before explicitly preparing a release.
-// NO submit POST, credentials, private queue read, test record or Issue creation.
+// Static release gate only. Never submit feedback, probe a private queue or
+// contact the Apps Script deployment just to test a release configuration.
 const assert = require('node:assert/strict');
-const endpoint = 'https://cciwbmtmlrlgpgewiaqk.supabase.co/functions/v1/study-feedback';
-const origins = ['https://chugc.cc.cd', 'https://hsc2027.de5.net', 'https://numb-netizen.github.io', 'hscapp://site', 'http://127.0.0.1:19829'];
-async function checkService(fetcher = fetch) {
-  for (const origin of [...origins, 'https://untrusted.example']) {
-    const response = await fetcher(endpoint + '/submit', {method:'OPTIONS', redirect:'error', signal:AbortSignal.timeout(15000),
-      headers:{Origin:origin, 'Access-Control-Request-Method':'POST', 'Access-Control-Request-Headers':'content-type'}});
-    assert.equal(response.status, 204, 'deployed public preflight must run without a Supabase JWT');
-    assert.equal(response.headers.get('access-control-allow-origin'), origins.includes(origin) ? origin : null, origin);
-    if (origins.includes(origin)) {
-      assert.match(response.headers.get('access-control-allow-methods') || '', /\bPOST\b/);
-      assert.match(response.headers.get('access-control-allow-headers') || '', /\bcontent-type\b/i);
-    }
-  }
-  const denied = await fetcher(endpoint + '/queue', {method:'GET', redirect:'error', signal:AbortSignal.timeout(15000)});
-  assert.equal(denied.status, 401, 'anonymous queue access must fail before any database read');
-  assert.deepEqual(await denied.json(), {error:'unauthorized'});
-  return {preflightOrigins:origins.length, untrustedOriginRejected:true, anonymousQueueRejected:true,
-    productionSubmissions:0, queueItemsRead:0};
+const fs = require('node:fs');
+const path = require('node:path');
+const endpoint = 'https://script.google.com/macros/s/AKfycbw3tHCOgdv2brR87JVGsVRZuXZJgn1IpvnbTUnnEBWFLz_t72gqwdGFbe3HLa-LOe22/exec';
+const contentType = 'text/plain;charset=utf-8';
+const responseOrigin = 'https://script.googleusercontent.com';
+function checkService(read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')) {
+  const js = read('site/assets/feedback.js'), html = read('site/feedback.html');
+  const native = read('desktop-lite/windows/Program.cs'), fixture = read('tests/fixtures/feedback-smoke.js');
+  assert.ok(js.includes(endpoint) && fixture.includes(endpoint), 'form and offline fixture must use the exact approved deployment');
+  assert.ok(native.includes(`public const string Feedback = "${endpoint}";`), 'Windows Lite must allow only the exact approved submit URL');
+  assert.ok(js.includes(`'Content-Type':'${contentType}'`), 'POST must stay text/plain, not trigger a JSON preflight');
+  assert.ok(js.includes("site:'WLS', page:location.pathname, website:website"), 'only the scoped page path and honeypot accompany title/body');
+  for (const option of ["credentials:'omit'", "redirect:'follow'", "referrerPolicy:'no-referrer'"]) assert.ok(js.includes(option), option);
+  assert.doesNotMatch(js, /application\/json|no-cors|supabase|GITHUB_TOKEN|SERVICE_ROLE_KEY|innerHTML|mailto:/i);
+  assert.match(html, /<div hidden aria-hidden="true">[\s\S]*?name="website"[^>]*tabindex="-1"/);
+  assert.ok(html.includes('শুধু সাইট পরিচালকের কাছে'));
+  assert.doesNotMatch(html, /github\.com\/[^\s"<>]+\/issues|প্রকাশ্য.*Issue|mailto:/i);
+  assert.doesNotMatch(js + html, /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  for (const guard of ['if (offline', 'method == "POST"', 'method != "GET"', '"script.googleusercontent.com"', '"/macros/echo"',
+    '"user_content_key="', '"lib="', 'CoreWebView2WebResourceContext.Fetch', 'CoreWebView2WebResourceContext.XmlHttpRequest']) assert.ok(native.includes(guard), guard);
+  return {endpoint, contentType, site: 'WLS', privateFeedback: true, productionRequests: 0, queueItemsRead: 0, liveDeliveryVerified: false};
 }
-if (require.main === module) checkService().then(result => console.log('Live feedback public contract:', JSON.stringify(result)))
-  .catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = {checkService, endpoint, origins};
+if (require.main === module) {
+  try { console.log('Static feedback transport contract (not a live delivery test):', JSON.stringify(checkService())); }
+  catch (error) { console.error(error.message); process.exitCode = 1; }
+}
+module.exports = {checkService, endpoint, contentType, responseOrigin};

@@ -8,7 +8,7 @@ This is a **selective content import**, not a Temp merge, live exam-service inte
 - ICT content commit: [`3731eb4a7ac5d8760e1c2888b5fa59e77563fdc3`](https://github.com/numb-netizen/Temp/commit/3731eb4a7ac5d8760e1c2888b5fa59e77563fdc3).
 - Speech feature commit: [`7c5fcf3ec1a3ea0598ebc944d2eda8b3a01430b5`](https://github.com/numb-netizen/Temp/commit/7c5fcf3ec1a3ea0598ebc944d2eda8b3a01430b5).
 
-Source HTML, CSS, JavaScript, quiz tuples and tests were read in ignored scratch; source scripts were not executed. Only the data, final MP4 and poster are copied byte-for-byte. The local UI is adapted to this site's accepted shell, local fonts, reciprocal links and offline/privacy boundaries. No Clarity, external font loader, Supabase exam key/client/migration, Sheet, student identity or production submission is imported. The existing, independent study-feedback service is unchanged.
+Source HTML, CSS, JavaScript, quiz tuples and tests were read in ignored scratch; source scripts were not executed. Only the data, final MP4 and poster are copied byte-for-byte. The local UI is adapted to this site's accepted shell, local fonts, reciprocal links and offline/privacy boundaries. No Clarity, external font loader, Supabase exam key/client/migration, Sheet, student identity or production submission is imported. The import did not change the then-independent feedback service. Its later, separately approved Apps Script migration is documented in [feedback transport/retirement](feedback-worker.md); this is not an exam-service integration.
 
 | Unchanged source file | Bytes | SHA-256 |
 | --- | ---: | --- |

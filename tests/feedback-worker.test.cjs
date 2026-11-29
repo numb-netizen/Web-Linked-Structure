@@ -1,53 +1,29 @@
+'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {isDeliveryContext, run} = require('../scripts/process-feedback.cjs');
-const owner = {GITHUB_REPOSITORY: 'numb-netizen/Web-Linked-Structure', GITHUB_REF: 'refs/heads/main',
-  GITHUB_WORKFLOW_REF: 'numb-netizen/Web-Linked-Structure/.github/workflows/feedback-issues.yml@refs/heads/main', GITHUB_EVENT_NAME: 'schedule'};
+const root = path.join(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('CHUGC processor ownership is exact and never accepts the Temp worker, branches, forks or other events', () => {
-  assert.equal(isDeliveryContext(owner), true);
-  assert.equal(isDeliveryContext({...owner, GITHUB_EVENT_NAME:'workflow_dispatch'}), true);
-  for (const patch of [{GITHUB_REPOSITORY:'numb-netizen/Temp'}, {GITHUB_REF:'refs/heads/test'},
-    {GITHUB_WORKFLOW_REF:'numb-netizen/Web-Linked-Structure/.github/workflows/some-other.yml@refs/heads/main'}, {GITHUB_EVENT_NAME:'push'},
-    {GITHUB_EVENT_NAME:'pull_request'}, {GITHUB_REPOSITORY:'attacker/Web-Linked-Structure'}]) assert.equal(isDeliveryContext({...owner, ...patch}), false);
-  assert.equal(isDeliveryContext({}), false);
+test('retired WLS feedback worker and Issue processor cannot be run or scheduled again', () => {
+  for (const file of ['.github/workflows/feedback-issues.yml', 'scripts/process-feedback.cjs']) {
+    assert.equal(fs.existsSync(path.join(root,file)),false,file);
+  }
+  for (const file of fs.readdirSync(path.join(root,'.github/workflows')).filter(name => /\.ya?ml$/.test(name))) {
+    const workflow = read('.github/workflows/'+file);
+    assert.doesNotMatch(workflow,/process-feedback|feedback-issues|issues: write|^\s*(?:schedule|cron):/m,file);
+  }
 });
 
-test('non-owner worker exits before token/queue/issue requests; authorized delivery errors still fail', async () => {
-  const oldFetch = global.fetch, oldEnv = {...process.env};
-  let calls = 0;
-  global.fetch = async () => { calls++; throw Error('Network intentionally unavailable'); };
-  try {
-    Object.assign(process.env, owner, {GITHUB_REPOSITORY:'numb-netizen/Temp',
-      GITHUB_WORKFLOW_REF:'numb-netizen/Temp/.github/workflows/feedback-issues.yml@refs/heads/main'});
-    delete process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
-    assert.deepEqual(await run(), {skipped:true, owner:'numb-netizen/Web-Linked-Structure'});
-    assert.equal(calls, 0);
-    Object.assign(process.env, owner, {ACTIONS_ID_TOKEN_REQUEST_URL:'https://oidc.example/token'});
-    await assert.rejects(run(), /Network intentionally unavailable/);
-    assert.equal(calls, 1);
-  } finally { global.fetch = oldFetch; process.env = oldEnv; }
-});
-
-test('manual feedback workflow keeps exact ownership and pauses safely without broadening OIDC access', () => {
-  const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-  const source = read('.github/workflows/feedback-issues.yml');
-  const triggers = source.slice(source.indexOf('\non:'), source.indexOf('\npermissions:'));
-  assert.match(triggers, /workflow_dispatch:/);
-  assert.doesNotMatch(triggers, /schedule:|cron:/);
-  assert.doesNotMatch(triggers, /push:|pull_request/);
-  const diagnostic = source.slice(source.indexOf('  diagnostic:'), source.indexOf('  deliver:'));
-  assert.doesNotMatch(diagnostic, /id-token: write|issues: write|GITHUB_TOKEN:/);
-  const pausedDelivery = source.slice(source.indexOf('  deliver:'));
-  assert.doesNotMatch(pausedDelivery, /id-token: write|issues: write|GITHUB_TOKEN:|node scripts\/process-feedback/);
-  assert.match(pausedDelivery, /Feedback delivery is paused/);
-  assert.match(pausedDelivery, /all pending feedback is preserved/);
-  assert.match(source, /if: github.repository == 'numb-netizen\/Web-Linked-Structure' && github.ref == 'refs\/heads\/main'/);
-  assert.doesNotMatch(source, /continue-on-error|\|\| true|actions\/github-script/);
-  const processor = read('scripts/process-feedback.cjs');
-  assert.match(processor, /functions\/v1\/study-feedback/);
-  assert.match(processor, /chugc\.cc\.cd\/study-feedback-processor/);
-  assert.doesNotMatch(processor, /numb-netizen\/Temp|functions\/v1\/feedback['"/]/);
+test('manual release gate validates the new transport without probing Supabase or sending any feedback', () => {
+  const checker = read('scripts/check-feedback-service.cjs');
+  assert.doesNotMatch(checker,/\bfetch\(|\/queue|\/mark|supabase\.co|id-token:|issues: write/);
+  assert.match(checker,/productionRequests: 0/);
+  assert.match(checker,/liveDeliveryVerified: false/);
+  for (const file of ['app-release.yml','desktop-lite.yml']) {
+    const workflow=read('.github/workflows/'+file);
+    assert.match(workflow,/Validate feedback transport and native allowlist without production requests/);
+    assert.match(workflow,/if: github\.event_name == 'workflow_dispatch' && inputs\.prepare_release\n\s+run: node scripts\/check-feedback-service\.cjs/);
+  }
 });

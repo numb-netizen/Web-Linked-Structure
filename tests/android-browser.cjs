@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
+const {endpoint, contentType} = require('../scripts/check-feedback-service.cjs');
 const {publishedFull, signedAndroid, androidDownloadUrl, androidReleaseUrl} = require('../scripts/app-release.cjs');
 const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl('full', file);
 
@@ -69,16 +70,44 @@ const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl(
       assert.equal(await page.locator('.bangla2-image img').first().isVisible(), true);
       await page.close();
     }
-    // Feedback is in normal page flow, not the navigation or a floating overlay.
-    // Intercept submissions so tests never create an issue.
+    // Feedback stays in flow. Mock BOTH Google hops; no production request,
+    // credentials, Supabase queue or Issue publication is involved in this test.
     for (const width of [320, 360, 768, 1201, 1440]) {
       const page = await browser.newPage({viewport:{width, height:720}});
-      let feedbackStatus = 429;
-      await page.context().route('**/*', route => {
-        const url = new URL(route.request().url());
-        if (url.origin === 'http://127.0.0.1:8765') return route.continue();
-        if (url.origin === 'https://cciwbmtmlrlgpgewiaqk.supabase.co' && url.pathname === '/functions/v1/study-feedback/submit') return route.fulfill({status:feedbackStatus, contentType:'application/json', headers:{'access-control-allow-origin':'*'}, body:feedbackStatus === 202 ? '{"accepted":true}' : '{"error":"rate_limit"}'});
-        return route.abort();
+      const responseUrl = 'https://script.googleusercontent.com/macros/echo?user_content_key=browser-fixture&lib=mock';
+      const submissions = [], responses = [], errors = [];
+      let feedbackStatus = 200, feedbackResult = {error:'rate_limit'};
+      page.on('pageerror', error => errors.push(error.message));
+      // Playwright's ordinary route handler skips redirected requests. CDP must
+      // intercept EVERY hop; also turn networking offline before any submission.
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Fetch.enable', {patterns:[{urlPattern:'*'}]});
+      cdp.on('Fetch.requestPaused', async ({requestId, request}) => {
+        try {
+          const url = new URL(request.url);
+          if (url.origin === 'http://127.0.0.1:8765') return await cdp.send('Fetch.continueRequest', {requestId});
+          if (url.href === endpoint) {
+            submissions.push(request);
+            assert.equal(request.method, 'POST', 'simple text/plain must not need an OPTIONS preflight');
+            const headers = Object.fromEntries(Object.entries(request.headers).map(([key,value]) => [key.toLowerCase(),value]));
+            assert.equal(headers['content-type'], contentType);
+            assert.equal(headers.referer, undefined);
+            return await cdp.send('Fetch.fulfillRequest', {requestId, responseCode:302, responseHeaders:[
+              {name:'Location',value:responseUrl}, {name:'Access-Control-Allow-Origin',value:'*'}]});
+          }
+          if (url.href === responseUrl) {
+            responses.push(request);
+            assert.equal(request.method, 'GET', 'ContentService redirect response is a GET');
+            assert.equal(request.postData, undefined);
+            return await cdp.send('Fetch.fulfillRequest', {requestId, responseCode:feedbackStatus, responseHeaders:[
+              {name:'Content-Type',value:'application/json'}, {name:'Access-Control-Allow-Origin',value:'*'}],
+              body:Buffer.from(JSON.stringify(feedbackResult)).toString('base64')});
+          }
+          await cdp.send('Fetch.failRequest', {requestId,errorReason:'BlockedByClient'});
+        } catch (error) {
+          errors.push(String(error.stack || error));
+          await cdp.send('Fetch.failRequest', {requestId,errorReason:'BlockedByClient'}).catch(() => {});
+        }
       });
       await page.goto('http://127.0.0.1:8765/index.html');
       assert.equal(await page.locator('nav a[href="feedback.html"]').count(), 0);
@@ -97,22 +126,40 @@ const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl(
       await page.locator('.feedback-banner-link').click();
       assert.match(page.url(), /feedback\.html$/);
       await page.locator('.feedback-form button').waitFor({state:'visible'});
+      assert.equal(await page.locator('#feedback-website').isHidden(), true);
+      assert.equal(await page.locator('#feedback-website').getAttribute('tabindex'), '-1');
+      assert.equal(await page.locator('a[href*="/issues"]').count(), 0, 'no ordinary-feedback public Issue fallback');
+      assert.match(await page.locator('#feedback-privacy-notice').textContent(), /শুধু সাইট পরিচালকের কাছে যায়/);
+      await page.evaluate(() => document.fonts.ready);
+      await page.context().setOffline(true); // Fail closed if any mock/interception is missed.
       await page.locator('#feedback-title-input').fill('ট্র্যাকারের সমস্যা');
       await page.locator('#feedback-body').fill('পেজটি খোলে না & আমি সাহায্য চাই।');
       await page.locator('.feedback-form button').click();
-      await page.getByRole('status').getByText('এক ঘণ্টা পরে আবার চেষ্টা করো', {exact:false}).waitFor();
+      await page.locator('#feedback-status').getByText('এক ঘণ্টা পরে আবার চেষ্টা করো', {exact:true}).waitFor();
       assert.equal(await page.locator('#feedback-body').inputValue(), 'পেজটি খোলে না & আমি সাহায্য চাই।');
-      feedbackStatus = 202;
+      feedbackResult = {accepted:true};
       const [request] = await Promise.all([
-        page.waitForRequest(req => req.url().endsWith('/functions/v1/study-feedback/submit') && req.method() === 'POST'),
+        page.waitForRequest(req => req.url() === endpoint && req.method() === 'POST'),
         page.locator('.feedback-form button').click()
       ]);
-      assert.deepEqual(request.postDataJSON(), {title:'ট্র্যাকারের সমস্যা', body:'পেজটি খোলে না & আমি সাহায্য চাই।'});
-      await page.getByRole('status').getByText('তোমার মতামত গ্রহণ করা হয়েছে।', {exact:false}).waitFor();
+      assert.deepEqual(JSON.parse(request.postData()), {title:'ট্র্যাকারের সমস্যা', body:'পেজটি খোলে না & আমি সাহায্য চাই।',
+        site:'WLS', page:'/feedback.html', website:''});
+      await page.locator('#feedback-status').getByText('তোমার মতামত গ্রহণ করা হয়েছে।', {exact:false}).waitFor();
+      assert.match(await page.locator('#feedback-status').textContent(), /শুধু সাইট পরিচালকের কাছে/);
       assert.equal(await page.locator('#feedback-body').inputValue(), '');
+      assert.equal(submissions.length, 2); assert.equal(responses.length, 2);
+      if (width === 360) {
+        feedbackStatus = 429; feedbackResult = {error:'rate_limit'};
+        await page.locator('#feedback-title-input').fill('আরেকটি পরীক্ষা');
+        await page.locator('#feedback-body').fill('কেবল intercepted quota পরীক্ষা।');
+        await page.locator('.feedback-form button').click();
+        await page.locator('#feedback-status').getByText('এক ঘণ্টা পরে আবার চেষ্টা করো', {exact:true}).waitFor();
+        assert.equal(await page.locator('#feedback-body').inputValue(), 'কেবল intercepted quota পরীক্ষা।');
+      }
       await page.locator('.theme-toggle').click();
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      assert.deepEqual(errors, []);
       await page.close();
     }
     // Native download links work without JavaScript and never point at the older Temp app.
@@ -148,9 +195,12 @@ const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl(
     // Without JavaScript, the button is disabled rather than claiming success.
     {
       const page = await browser.newPage({javaScriptEnabled:false, viewport:{width:360,height:720}});
+      await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:8765/') ? route.continue() : route.abort());
       await page.goto('http://127.0.0.1:8765/feedback.html');
       assert.equal(await page.locator('.feedback-form button').isDisabled(), true);
-      assert.equal(await page.locator('noscript a[href="https://github.com/numb-netizen/Web-Linked-Structure/issues/new"]').count(), 1);
+      assert.match(await page.locator('noscript').textContent(), /JavaScript চালু করে/);
+      assert.equal(await page.locator('a[href*="/issues"]').count(), 0);
+      assert.equal(await page.locator('#feedback-website').isHidden(), true);
       await page.close();
     }
     // Search crawlers and users without scripting must see the content, not opacity-zero sections.

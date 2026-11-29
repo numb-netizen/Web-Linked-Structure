@@ -2,9 +2,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const {execFileSync} = require('node:child_process');
 const root = path.join(__dirname, '..');
 const directory = path.join(root, '.github', 'workflows');
 const files = fs.readdirSync(directory).filter(file => /\.ya?ml$/.test(file)).sort();
@@ -58,8 +56,7 @@ test('no workflow uses schedule/cron or an always-running backend trigger', () =
     assert.doesNotMatch(source, /^\s*(?:schedule|cron):/m, file);
     assert.doesNotMatch(triggers, /repository_dispatch:|workflow_run:|pull_request_target:/, file);
   }
-  assert.deepEqual(keys(block(read('feedback-issues.yml'), 'on'), 2), ['workflow_dispatch']);
-  assert.match(read('feedback-issues.yml'), /must not be used as an always-running application backend/);
+  assert.ok(!files.includes('feedback-issues.yml'), 'retired feedback must have no workflow trigger');
 });
 
 test('all seven heavy workflows are main-only, app-owned-path-only and never triggered by a PR', () => {
@@ -90,7 +87,7 @@ test('every push workflow has standard ref-scoped concurrency, with explicit pub
     assert.equal(property(concurrency, 'group'), mixed.has(file) ? mixedGroup : canonicalGroup, file);
     assert.equal(property(concurrency, 'cancel-in-progress'), mixed.has(file) ? pushCancellation : file === 'pages.yml' ? 'false' : 'true', file);
   }
-  for (const file of ['feedback-issues.yml', 'windows-signing.yml']) {
+  for (const file of ['windows-signing.yml']) {
     assert.equal(property(block(read(file), 'concurrency'), 'cancel-in-progress'), 'false', file);
   }
 });
@@ -180,30 +177,12 @@ test('reviewed Node 24-compatible actions are SHA-pinned, including every signin
   }
 });
 
-test('paused feedback has no queue/issue/OIDC access and explains the exact mismatched identities', () => {
-  const feedback = read('feedback-issues.yml'), deliver = block(block(feedback, 'jobs'), 'deliver', 2);
-  assert.doesNotMatch(feedback, /issues: write|id-token: write|GITHUB_TOKEN:|secrets\./);
-  assert.doesNotMatch(deliver, /uses:|process-feedback|\b(?:curl|wget|fetch)\b/);
-  for (const identity of ['chugc/Web-Linked-Structure', 'numb-netizen/Web-Linked-Structure', 'https://web.chugc.workers.dev/study-feedback-processor', 'https://chugc.cc.cd/study-feedback-processor']) assert.ok(deliver.includes(identity));
-  assert.match(deliver, /Feedback delivery is paused/);
-  assert.match(deliver, /all pending feedback is preserved/);
-  assert.doesNotMatch(feedback, /continue-on-error|\|\| true/);
-});
-
-test('manual paused-feedback notice exits zero and writes an actionable job summary without network', {skip: process.platform === 'win32'}, () => {
-  const delivery = block(block(read('feedback-issues.yml'), 'jobs'), 'deliver', 2);
-  const run = delivery.match(/^        run: \|\n([\s\S]*)/m);
-  assert.ok(run);
-  const script = run[1].replace(/^          /gm, '');
-  assert.doesNotMatch(script, /\b(?:node|curl|wget|gh|python)\b/);
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'actions-feedback-notice-'));
-  try {
-    const summary = path.join(temporary, 'summary.md');
-    const output = execFileSync('bash', ['-euo', 'pipefail', '-c', script], {encoding: 'utf8', env: {...process.env, GITHUB_STEP_SUMMARY: summary}});
-    assert.match(output, /::notice title=Feedback OIDC repository restriction::/);
-    assert.match(fs.readFileSync(summary, 'utf8'), /separate authorized repair/);
-    assert.match(output, /No OIDC token, queue read, mark, deletion or GitHub Issue request was made/);
-  } finally {
-    fs.rmSync(temporary, {recursive: true, force: true});
+test('retired feedback leaves no workflow, Issue writer or OIDC identity repair behind', () => {
+  assert.ok(!files.includes('feedback-issues.yml'));
+  assert.equal(fs.existsSync(path.join(root, 'scripts/process-feedback.cjs')), false);
+  for (const file of files) {
+    const source = read(file);
+    assert.doesNotMatch(source, /study-feedback|process-feedback|feedback-issues|issues: write/, file);
+    if (file !== 'pages.yml') assert.doesNotMatch(source, /id-token: write/, file); // Pages deployment still needs its own OIDC.
   }
 });
