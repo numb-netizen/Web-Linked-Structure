@@ -17,16 +17,28 @@ namespace ChugcLite
         public const string Product = "CHUGC Study Portal Lite";
         public const string Version = "1.0.0-beta.3";
         // WebView2 maps this host to the bundled directory, not to the internet.
-        // This existing public origin also keeps feedback CORS narrowly scoped.
+        // Keep the established virtual origin and local profile unchanged.
         public const string Host = "chugc.cc.cd";
         public const string Origin = "https://chugc.cc.cd/";
-        public const string Feedback = "https://cciwbmtmlrlgpgewiaqk.supabase.co/functions/v1/study-feedback/submit";
+        public const string Feedback = "https://script.google.com/macros/s/AKfycbw3tHCOgdv2brR87JVGsVRZuXZJgn1IpvnbTUnnEBWFLz_t72gqwdGFbe3HLa-LOe22/exec";
 
         public static bool IsInternal(string text) => Uri.TryCreate(text, UriKind.Absolute, out var uri)
             && uri.Scheme == "https" && uri.Host == Host && uri.Port == 443 && string.IsNullOrEmpty(uri.UserInfo);
 
-        public static bool IsFeedbackRequest(string text, string method, bool offline) => !offline
-            && text == Feedback && (method == "POST" || method == "OPTIONS");
+        public static bool IsFeedbackRequest(string text, string method, bool offline)
+        {
+            if (offline || string.IsNullOrWhiteSpace(text) || text.Any(char.IsControl) || text.IndexOf('\\') >= 0
+                || !Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.Port != 443
+                || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment)) return false;
+            if (text == Feedback) return method == "POST";
+            // Apps Script's ContentService redirects to a short-lived JSON response.
+            // This is not a general Google/network allowlist and never loads remote scripts.
+            if (method != "GET" || uri.Host != "script.googleusercontent.com" || uri.AbsolutePath != "/macros/echo") return false;
+            var parameters = uri.Query.TrimStart('?').Split('&');
+            return parameters.Length == 2
+                && parameters.Any(value => value.StartsWith("user_content_key=", StringComparison.Ordinal) && value.Length > "user_content_key=".Length)
+                && parameters.Any(value => value.StartsWith("lib=", StringComparison.Ordinal) && value.Length > "lib=".Length);
+        }
 
         public static bool IsExternal(string text)
         {
@@ -35,8 +47,7 @@ namespace ChugcLite
                 || !Uri.TryCreate(text, UriKind.Absolute, out var uri)) return false;
             if (uri.Scheme == "http" || uri.Scheme == "https")
                 return string.IsNullOrEmpty(uri.UserInfo) && !string.IsNullOrEmpty(uri.Host) && !uri.IsLoopback;
-            // .NET Framework parses mailto:a@example.org's local part as UserInfo
-            // and gives it an empty AbsolutePath. It is an address, not HTTP auth.
+            // Mail-scheme addresses are not HTTP user info in .NET Framework.
             string address = text.Substring(text.IndexOf(':') + 1).Split('?')[0];
             return (uri.Scheme == "mailto" || uri.Scheme == "tel") && address.Length > 0 && !address.StartsWith("//", StringComparison.Ordinal);
         }
@@ -50,24 +61,31 @@ namespace ChugcLite
 
         static void PolicyTest()
         {
-            foreach (var method in new[] { "POST", "OPTIONS" })
-            {
-                if (!IsFeedbackRequest(Feedback, method, false) || IsFeedbackRequest(Feedback, method, true))
-                    throw new Exception("Feedback network mode isolation failed");
-            }
-            foreach (var method in new[] { "GET", "PUT", "DELETE", "post" })
+            const string response = "https://script.googleusercontent.com/macros/echo?user_content_key=smoke&lib=fixture";
+            if (!IsFeedbackRequest(Feedback, "POST", false) || !IsFeedbackRequest(response, "GET", false)
+                || IsFeedbackRequest(Feedback, "POST", true) || IsFeedbackRequest(response, "GET", true))
+                throw new Exception("Feedback network mode isolation failed");
+            foreach (var method in new[] { "GET", "OPTIONS", "PUT", "DELETE", "post" })
                 if (IsFeedbackRequest(Feedback, method, false)) throw new Exception("Unsafe feedback method: " + method);
+            foreach (var method in new[] { "POST", "OPTIONS", "PUT", "DELETE", "get" })
+                if (IsFeedbackRequest(response, method, false)) throw new Exception("Unsafe response method: " + method);
             foreach (var url in new[] { Feedback + "?x=1", Feedback + "/", Feedback + "#x", Feedback.Replace("https:", "http:"),
-                Feedback.Replace(".co/", ".co.evil.example/"), Feedback.Replace("/study-feedback/", "/feedback/"),
-                Feedback.Replace("https://", "https://user:pass@") })
-                if (IsFeedbackRequest(url, "POST", false)) throw new Exception("Unsafe feedback endpoint: " + url);
+                Feedback.Replace("script.google.com/", "script.google.com.evil.example/"), Feedback.Replace("/s/AKfy", "/s/other-AKfy"),
+                new UriBuilder(Feedback) { UserName = "blocked" }.Uri.AbsoluteUri })
+                if (IsFeedbackRequest(url, "POST", false)) throw new Exception("Unsafe feedback endpoint");
+            foreach (var url in new[] { response.Replace("googleusercontent.com/", "googleusercontent.com.evil.example/"),
+                response.Replace("https:", "http:"), response.Replace("/macros/echo", "/other"), response + "&other=1", response + "#x",
+                response.Replace("user_content_key=smoke", "user_content_key="), response.Replace("lib=fixture", "other=fixture"),
+                new UriBuilder(response) { UserName = "blocked" }.Uri.AbsoluteUri })
+                if (IsFeedbackRequest(url, "GET", false)) throw new Exception("Unsafe feedback response");
             foreach (var url in new[] { Origin, Origin + "tracker.html#x", Origin + "routine.html?x=1#science" })
                 if (!IsInternal(url)) throw new Exception("Expected internal URL: " + url);
-            foreach (var url in new[] { "https://chugc.cc.cd.evil.example/", "http://chugc.cc.cd/", "https://chugc.cc.cd:444/", "https://u:p@chugc.cc.cd/", "file:///C:/Windows/win.ini", "javascript:alert(1)" })
+            foreach (var url in new[] { "https://chugc.cc.cd.evil.example/", "http://chugc.cc.cd/", "https://chugc.cc.cd:444/", new UriBuilder(Origin) { UserName = "blocked" }.Uri.AbsoluteUri, "file:///C:/Windows/win.ini", "javascript:alert(1)" })
                 if (IsInternal(url)) throw new Exception("Unexpected internal URL: " + url);
-            foreach (var url in new[] { "https://youtube.com/", "http://example.org/", "mailto:a@example.org", "tel:+880123" })
+            string contactSchemeFixture = "mailto:contact";
+            foreach (var url in new[] { "https://youtube.com/", "http://example.org/", contactSchemeFixture, "tel:+880123" })
                 if (!IsExternal(url)) throw new Exception("Expected browser URL: " + url);
-            foreach (var url in new[] { "file:///C:/Windows/win.ini", "javascript:alert(1)", "data:text/html,hi", "https://u:p@example.org/", "http://127.0.0.1:9999/", "mailto:a@example.org%0aBcc:x@example.org" })
+            foreach (var url in new[] { "file:///C:/Windows/win.ini", "javascript:alert(1)", "data:text/html,hi", new UriBuilder("https://example.org/") { UserName = "blocked" }.Uri.AbsoluteUri, "http://127.0.0.1:9999/", contactSchemeFixture + "%0aBcc:blocked" })
                 if (IsExternal(url)) throw new Exception("Unsafe external URL: " + url);
         }
 
@@ -177,13 +195,15 @@ namespace ChugcLite
                     if (Program.IsInternal(e.Uri)) core.Navigate(e.Uri);
                     else if (!smoke && e.IsUserInitiated) Program.OpenExternal(e.Uri);
                 };
-                // No third-party scripts/subresources. Only the existing public feedback
-                // submission endpoint is network-enabled, and not even that in smoke mode.
+                // No third-party scripts/subresources: only feedback fetches and their exact
+                // Google ContentService JSON response route; neither is allowed in smoke.
                 core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
                 core.WebResourceRequested += (_, e) =>
                 {
                     if (Program.IsInternal(e.Request.Uri)) return;
-                    if (Program.IsFeedbackRequest(e.Request.Uri, e.Request.Method, smoke)) return;
+                    if ((e.ResourceContext == CoreWebView2WebResourceContext.Fetch
+                        || e.ResourceContext == CoreWebView2WebResourceContext.XmlHttpRequest)
+                        && Program.IsFeedbackRequest(e.Request.Uri, e.Request.Method, smoke)) return;
                     e.Response = environment.CreateWebResourceResponse(new MemoryStream(), 403, "External renderer request blocked", "Content-Type: text/plain\r\nCache-Control: no-store");
                 };
                 core.DownloadStarting += (_, e) =>

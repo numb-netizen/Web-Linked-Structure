@@ -1,138 +1,111 @@
-# Site/app feedback: separate ownership and safe delivery
+# Feedback: private Apps Script transport and retired WLS worker
 
-## Current CHUGC path
+## Current form
 
-The website and **Full + Lite 1.0.0-beta.2** bundled forms send to
-`https://cciwbmtmlrlgpgewiaqk.supabase.co/functions/v1/study-feedback/submit`.
-No GitHub login or browser credential is required. An accepted response means
-**queued, not yet published**. The form warns that its title/body will become a
-**public Issue in `numb-netizen/Web-Linked-Structure`**, forbids personal data and
-keeps security reports on the same owner's already-enabled **Temp private
-vulnerability-report route** (GitHub login required). This repo's own private
-reporting is currently disabled; the integration's enable request returned HTTP
-403, so an unworking new security link is not advertised. Ordinary feedback goes
-to this repo, **not** Temp. A maintainer can later enable this repo's private
-reporting under Settings → Security and then update the private links separately.
+The website and future app builds from this source send feedback only to the site
+operator through the approved Google Apps Script deployment:
 
-This is an additive service in the existing Dabi project, not a new project:
+`https://script.google.com/macros/s/AKfycbw3tHCOgdv2brR87JVGsVRZuXZJgn1IpvnbTUnnEBWFLz_t72gqwdGFbe3HLa-LOe22/exec`
 
-| | CHUGC website / beta.2 apps | Legacy Temp / old bundled beta.1 forms |
-| --- | --- | --- |
-| Edge Function | `study-feedback` | `feedback` (unchanged) |
-| Private table / RPC | `study_feedback_queue` / `enqueue_study_feedback` | `feedback_queue` / `enqueue_feedback` (unchanged) |
-| Issue destination | `numb-netizen/Web-Linked-Structure` | `numb-netizen/Temp` (unchanged) |
-| OIDC audience | `https://chugc.cc.cd/study-feedback-processor` | `https://hsc2027.de5.net/feedback-processor` (unchanged) |
-| Authorized workflow | `numb-netizen/Web-Linked-Structure/.github/workflows/feedback-issues.yml@refs/heads/main` | `numb-netizen/Temp/.github/workflows/feedback-issues.yml@refs/heads/main` (unchanged) |
+The client uses `fetch` POST with **`Content-Type: text/plain;charset=utf-8`**, not
+`application/json`. The body is still JSON, with exactly these fields:
 
-Both services require GitHub's **verified RS256 signature**, exact issuer,
-repository, main ref, workflow, `schedule`/`workflow_dispatch` event and valid
-issue/expiry times for private queue/mark access. **Neither identity is allowed
-into the other queue.** There is no queue copying, migration, shared drain or
-cross-repository issue token. The legacy function, migration and other repo are
-not edited by this change. Old records remain with their original owner.
+- `title`: trimmed subject, at most 120 characters.
+- `body`: trimmed feedback, at most 500 characters.
+- `site`: fixed `WLS`.
+- `page`: only `location.pathname`, never the full URL, query or fragment.
+- `website`: the hidden, non-focusable honeypot input's value, normally empty.
 
-### Limits and privacy
+There is no automatic GitHub Issue, contact/account field, address, credential,
+attachment, tracker/quiz answer, profile read or telemetry added by this form.
+The page, metadata and success notice say feedback goes only to the site operator.
+Do not submit personal information or security vulnerabilities. The established
+same-owner [private vulnerability-report route](https://github.com/numb-netizen/Temp/security/advisories/new)
+is retained separately and requires GitHub login. Without JavaScript, the form
+stays disabled and explains how to enable it; it does not fall back to a public
+Issue or pretend to send privately.
 
-- Title: 120 characters; body: 500; request body: 4096 bytes. No attachment,
-  account, telemetry, contact field, portal credential or quiz-answer collection.
-- RLS enabled, no public read/write policy, table/function grants revoked from
-  `PUBLIC`, `anon`, `authenticated`. Only the server's existing service-role key
-  accesses the database; the key is never returned or bundled.
-- A **separate serialized advisory lock** enforces five accepted CHUGC submissions
-  per hour, globally across this site's browsers/apps. Temp keeps its own existing
-  quota. This is limited abuse resistance, not a complete anti-spam system.
-- Exact CORS origins: `https://chugc.cc.cd`, stable Android offline origin
-  `https://hsc2027.de5.net`, `https://numb-netizen.github.io`, `hscapp://site`, and
-  current Linux Lite `http://127.0.0.1:19829`. No wildcard or arbitrary preview host.
-  CORS is a browser policy, not authentication for the anonymous submit API.
-- Submissions remain in the queue after publication. The project owner must
-  monitor abuse, retention and appropriate deletion; no automatic purge is claimed.
+## Response and privacy behavior
 
-### Worker and failure behavior
+- Only a successful HTTP response with JSON `{accepted:true}` confirms acceptance.
+- JSON `{error:'rate_limit'}`, including HTTP 200, or HTTP 429 shows exactly
+  **“এক ঘণ্টা পরে আবার চেষ্টা করো”** and keeps the text.
+- Invalid/non-JSON/empty/unconfirmed responses, server/network failures and the
+  15-second timeout do not claim acceptance and do not erase the text.
+- A disabled submit button prevents concurrent duplicate requests. Edits made
+  while a request is pending, even whitespace-only edits, survive its response.
+- Credentials are omitted and referrer information is suppressed. Standard CORS
+  stays enabled; there is no `no-cors`/opaque-response workaround. Redirects must
+  be followed because Apps Script ContentService serves JSON from a Google
+  response URL. The plain-text header avoids the JSON-content-type preflight.
+- A lost acknowledgement can still mean a message was accepted; manually retrying
+  can create a duplicate. There is no exactly-once or delivery-time guarantee.
+- Apps Script must be deployed to accept the intended unauthenticated web/native
+  callers, parse `e.postData.contents` as JSON, enforce its honeypot/rate limit on
+  the server and return readable JSON. Recipient configuration, storage, logging,
+  retention and actual delivery are controlled by that deployment's owner, not
+  verified by the client. No recipient address is embedded in this repository's
+  form or migration instructions.
 
-The main-only delivery job runs at minutes **7, 22, 37, 52** (about every 15 minutes)
-or on manual dispatch. GitHub schedules can be delayed or disabled on inactive
-repositories. It reads at most five pending items and publishes only to its own
-repository, with job-scoped `issues: write` + `id-token: write` permissions. There
-is no stored PAT/GitHub secret. Non-owner, fork, branch and wrong-event contexts
-exit diagnostically **before any token or network request**, with read-only
-permissions. Authorized errors fail visibly; do not use `continue-on-error`.
+## Native application boundaries
 
-Text is escaped against HTML/Markdown injection and @mentions. A stable hidden
-UUID marker identifies each queue item; retries search all issue states and skip
-pull requests before creating an Issue. If publication succeeds but marking fails,
-the next run recovers the existing Issue rather than posting it again. Do not run
-a second unrelated worker against the same table. Deleting an Issue/its marker or
-manually editing queue state can defeat this retry deduplication.
+The existing Android storage origin, Electron protocol, Windows virtual host,
+Linux local port, app identities, profiles and signing/download records remain
+unchanged. No migration, data clearing, new signing key or public release is
+needed to use the current online form. Old packages retain their original bytes;
+they may still contain an old bundled form and should use the current online form
+until an appropriate site update/new build is installed.
 
-The form disables repeated in-flight submits, times out after 15 seconds, keeps
-text on failure/quota/invalid responses, and does not erase edits made while a
-request was pending. A lost acknowledgement can still mean the server accepted
-the message: retrying the *form* may enqueue a second item. There is no false
-exactly-once claim. Offline apps can read the form but cannot deliver feedback
-without internet. The no-JS fallback is a public Issue link requiring GitHub login.
+Windows Lite normal mode allows only a **fetch/XHR** POST to the exact approved
+Apps Script URL and the resulting HTTPS GET response route
+`https://script.googleusercontent.com/macros/echo`, with nonempty
+`user_content_key` and `lib` parameters. Other deployments, hosts, paths, methods,
+user-info, non-default ports, fragments and arbitrary extra response parameters
+are not newly allowed. Remote scripts, frames, general subresources, downloads,
+native messaging and permission grants remain blocked. Smoke mode denies both
+Google routes, just as it denies every other external request.
 
-### Native app and validation details
+Android and Full/Linux desktop retain their existing normal-mode networking;
+their offline/smoke harnesses continue to deny external traffic. The shared
+`tests/fixtures/feedback-smoke.js` first attempts an intercepted/offline request,
+then mocks acceptance, rate-limit JSON, HTTP errors, network/invalid responses,
+duplicate pending requests and edit retention. No real deployment receives it.
 
-- Windows Lite allows **only the exact new submit URL and POST/OPTIONS** as an
-  external renderer request in normal mode; all external requests are denied in
-  `--smoke`. Query suffixes, redirects to other endpoints, other methods, the old
-  Temp endpoint and lookalike hosts are not newly allowlisted.
-- Full Electron's blanket HTTP/HTTPS cancellation is **inside `runSmoke` only**;
-  it was not a normal-mode feedback defect. Its normal network policy is unchanged.
-- Android leaves Supabase requests to the network; the Linux Lite dead proxy is
-  also **smoke-only**, not a normal feedback block. Their exact app origins are
-  covered by the new function's CORS tests. No security bypass/native bridge added.
-- One shared test driver (`tests/fixtures/feedback-smoke.js`) runs only in test
-  mode: a real **network-blocked** offline attempt, then mocked accepted, 429,
-  invalid, server-failure, network-failure and concurrent-edit responses. It runs
-  in the actual native Lite packages, full desktop packages, disconnected Android
-  instrumentation and local browser tests. Mock success is not proof of a live
-  production Issue. Tests do not submit production feedback or consume the quota.
-- Backend tests verify exact identity separation, malformed/oversized input,
-  scoped private reads/marks, CORS, rate-limit responses, safe escaping and retry
-  recovery. Immutable new Full/Lite releases preserve all beta.1 assets.
+## Approved WLS-only retirement
 
-## Deployment / verification order
+The selected deletion scope is exactly:
 
-1. Run Node/Python/browser tests; review the additive migration and function.
-2. Apply `20261119100000_study_feedback_queue.sql` **once** to Dabi and create
-   `study-feedback` with gateway JWT verification **off**. Public submit has no
-   Supabase JWT; private routes perform the stricter GitHub OIDC checks themselves.
-   Keep the existing `feedback` function, secrets, queue and Temp workflow untouched.
-3. Keep the verified enabled Temp private-security route until this repo's own
-   private reporting is enabled by an authorized maintainer. Never advertise a
-   disabled private route or use public Issues for sensitive reports.
-4. Verify new function metadata and RLS/grants without reading feedback contents.
-   Release preparation also runs `scripts/check-feedback-service.cjs` from CI:
-   real OPTIONS for all five exact native/web origins, no CORS for an untrusted
-   origin, and anonymous queue GET must return 401. It sends no submit POST or
-   credential and does not read messages. Failure blocks draft creation.
-   Build and test new immutable Full/Lite beta.2 packages; publish only after all
-   native/emulator/website checks pass. Never replace the public beta.1 files.
-5. Merge the checked source, let Pages deploy, verify pinned public downloads and
-   the live form/script. Dispatch `feedback-issues.yml` from **main** once and
-   inspect the delivery job, not merely the diagnostic job. An empty-queue success
-   proves identity/integration, not a submitted Issue; avoid unsolicited test Issues.
-6. Monitor this worker separately from Temp's. On rollout trouble, keep the old
-   releases available and disable only the new worker if necessary; never broaden
-   OIDC or repoint/drain the legacy queue to hide errors.
+- `.github/workflows/feedback-issues.yml` (the workflow, including any timer).
+- `scripts/process-feedback.cjs` (the GitHub Issue processor).
+- `supabase/functions/study-feedback/index.js` (the WLS-only function source).
+- After the new web form is deployed, the live Dabi **`study-feedback`** Edge
+  Function only. This stops old bundled forms from using that retired endpoint.
 
-## Historical recurring errors (resolved before this feature)
+**Keep** the private `study_feedback_queue`, pending and delivered records,
+`enqueue_study_feedback`, SQL migration history, RLS/grants, all secrets/project
+settings and the separate legacy Temp **`feedback`** function/queue/worker. Do not
+read, publish, mark, copy, drain, truncate or delete old feedback as part of this
+migration. Other projects and services are outside the approved scope. Removing
+an Edge Function is not a database-table/data deletion.
 
-The earlier copied five-minute worker in this repo invoked **Temp's** queue with
-a wrong identity. Forty inspected scheduled runs failed, including
-[44927532462](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/44927532462),
-while the authorized [Temp run 44927808173](https://github.com/numb-netizen/Temp/actions/runs/44927808173)
-succeeded. The old duplicate schedule was paused, removed and replaced with a
-read-only manual diagnostic in PR #5. Main diagnostic
-[44932361533](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/44932361533)
-passed with delivery skipped. That repair did **not** grant this repo access to
-the shared queue or modify its backend. This feature adds a **different** queue,
-function, audience and authorized worker instead of undoing that repair.
+There is no replacement Actions timer, dispatch worker, OIDC identity or Issue
+permission. `scripts/check-feedback-service.cjs` is now an **offline static
+configuration gate** for manual release preparation, not a live Supabase/CORS or
+queue probe. It checks the approved transport and native allowlist without any
+production request. Existing protected signing and explicit manual publication
+gates remain in place.
 
-The old job's full log could not be downloaded in the restricted agent network;
-no exact console message or production HTTP 401 is claimed. Gmail was not
-connected/read/changed. Matching a particular email still requires its subject
-or error text. Existing notifications cannot be recalled, and unrelated future
-workflow failures may still send notifications.
+## Validation and rollout
+
+1. Run Node/Python regressions, the offline transport gate, the offline manifest
+   generator and browser tests with all external requests intercepted.
+2. Validate the exact plain-text POST/body and Google redirect with mocked
+   browser responses. Cover `{accepted:true}`, HTTP-200 rate limits, failures,
+   timeout, honeypot forwarding, duplicate prevention and in-flight edits.
+3. Merge only after applicable CI succeeds; verify the exact-source Pages deploy.
+4. Remove only the approved live `study-feedback` function and list function
+   metadata again to confirm the separate Temp function remains. Never query or
+   mutate feedback records to test this retirement.
+5. Record completed deployment/function-retirement evidence in the change PR.
+   No production feedback is submitted by tests. Mock/static/native-offline
+   success is **not** independent live CORS or actual recipient-delivery proof.

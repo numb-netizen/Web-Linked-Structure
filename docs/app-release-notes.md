@@ -45,9 +45,11 @@ App data মুছলে/Android app uninstall করলে স্থানী�
 
 ## সাইট ও অ্যাপের নিজস্ব feedback
 
-`feedback.html`-এ বিষয় ও বিবরণ পাঠালে GitHub account ছাড়াই গ্রহণের চেষ্টা হয়। **লেখা এই রিপোর public GitHub Issue হবে**—ব্যক্তিগত তথ্য, ফোন/রোল/পাসওয়ার্ড বা নিরাপত্তার দুর্বলতা দেবেন না। অ্যাপ হলে Full/Lite, version ও OS জানান। ইন্টারনেট ও JavaScript লাগে; পুরো CHUGC সাইট/অ্যাপ মিলিয়ে ঘণ্টায় ৫টি গ্রহণ হয়। Issue delivery সাধারণত ১৫ মিনিট অন্তর, GitHub বিলম্ব হতে পারে। Offline/ব্যর্থতায় লেখা থাকে; acknowledgement হারালে আবার পাঠানোয় duplicate হতে পারে। নিরাপত্তা রিপোর্ট শুধু https://github.com/numb-netizen/Temp/security/advisories/new (একই মালিকের আগে থেকে সক্রিয় Temp private পথ; login প্রয়োজন)।
+বর্তমান source-এর `feedback.html` থেকে মতামত Google Apps Script দিয়ে **শুধু সাইট পরিচালকের কাছে যায়**; স্বয়ংক্রিয় GitHub Issue নয়। অ্যাপ হলে Full/Lite, version ও OS জানান। লগইন লাগে না; ইন্টারনেট ও JavaScript লাগে। `{accepted:true}` ছাড়া সফল দেখায় না; `{error:'rate_limit'}`-এ “এক ঘণ্টা পরে আবার চেষ্টা করো” দেখায়। Offline/ব্যর্থতায় ও পাঠানোর মাঝখানে সম্পাদনা করলে লেখা থাকে; response হারালে আবার পাঠানোয় duplicate হতে পারে। ব্যক্তিগত তথ্য/credential পাঠাবেন না; নিরাপত্তা রিপোর্ট শুধু https://github.com/numb-netizen/Temp/security/advisories/new (বিদ্যমান same-owner private পথ; login প্রয়োজন)।
 
-নতুন private `study_feedback_queue`/`study-feedback` service ও এই রিপোর exact signed main worker ব্যবহৃত; Temp-এর পুরোনো queue/function/records/worker অপরিবর্তিত। পুরোনো beta.1 bundled form পুরোনো Temp পথে যেতে পারে—এই নতুন beta.2 বা https://chugc.cc.cd/feedback.html ব্যবহার করুন। Native smoke-এ real network-blocked offline request ও **mocked** accepted/quota/server/network failure পরীক্ষা হয়; production test Issue/submission নয়। Tracker/quiz উত্তর বা credentials পাঠানো হয় না।
+Request হলো `text/plain;charset=utf-8` POST-এর JSON `{title, body, site:'WLS', page:location.pathname, website:<hidden honeypot value>}`। Tracker/quiz/profile বা query/hash পাঠানো হয় না। Native smoke-এ network-blocked offline request ও **mocked** accepted/quota/server/network failure পরীক্ষা হয়; production test submission নয়। Release gate-ও static configuration পরীক্ষা, live delivery/CORS certification নয়।
+
+আগের প্রকাশিত app/package-এর bundled পুরোনো form এই source পরিবর্তনে বদলায় না এবং পুরোনো service retire হলে কাজ নাও করতে পারে। সেক্ষেত্রে https://chugc.cc.cd/feedback.html ব্যবহার করুন; progress রাখতে app/data মুছবেন না। পুরোনো release/tag/assets এবং Supabase-এর pending records/Temp service অক্ষত; কোনো queue migration, drain বা Issue publication নয়।
 
 ## যাচাই ও সোর্স
 
