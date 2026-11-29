@@ -56,7 +56,7 @@ test('Pages deploy pings IndexNow after the deployment, never blocking it, with 
   const yml = fs.readFileSync(path.join(root, '.github/workflows/pages.yml'), 'utf8');
   assert.match(yml, /fetch-depth: 0/);
   assert.match(yml, /node scripts\/generate-sitemap\.cjs --lastmod/);
-  const deploy = yml.indexOf('uses: actions/deploy-pages@v4'), ping = yml.indexOf('name: Notify Bing via IndexNow');
+  const deploy = yml.indexOf('uses: actions/deploy-pages@'), ping = yml.indexOf('name: Notify Bing via IndexNow');
   assert.ok(deploy > 0 && ping > deploy, 'submission happens only once the new pages are live');
   assert.match(yml.slice(ping), /continue-on-error: true/);
   assert.match(yml.slice(ping), /--before "\$BEFORE" --after "\$GITHUB_SHA"/);

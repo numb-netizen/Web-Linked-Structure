@@ -1,16 +1,16 @@
 name: Deliver site feedback to GitHub Issues
 
+# GitHub Actions must not be used as an always-running application backend under
+# GitHub's Actions terms. Manual dispatch only; pending Supabase feedback is preserved.
 # This worker owns ONLY study-feedback / study_feedback_queue, not Temp's queue.
 on:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: feedback-issues
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -19,10 +19,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Explain scoped ownership without requesting queue credentials
         run: node scripts/process-feedback.cjs
 
@@ -30,16 +31,19 @@ jobs:
     if: github.repository == 'numb-netizen/Web-Linked-Structure' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    permissions:
-      contents: read
-      issues: write
-      id-token: write
+    # Fail closed without treating a known deployment/configuration mismatch as a CI failure.
+    # Read-only inspection of deployed study-feedback v2 found the identities below.
+    # Restoring delivery needs separate backend-owner approval/reverification. Do not
+    # impersonate another repository or broaden the allowlist to bypass this restriction.
+    # No issue-write or id-token permission is granted while delivery is paused.
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Publish only this site's separately queued feedback
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/process-feedback.cjs
+      - name: Explain OIDC identity mismatch and preserve the entire private queue
+        shell: bash
+        run: |
+          message='Feedback delivery is paused: deployed study-feedback v2 allows repository chugc/Web-Linked-Structure and audience https://web.chugc.workers.dev/study-feedback-processor, but this worker is numb-netizen/Web-Linked-Structure with audience https://chugc.cc.cd/study-feedback-processor. No OIDC token, queue read, mark, deletion or GitHub Issue request was made; all pending feedback is preserved.'
+          echo "::notice title=Feedback OIDC repository restriction::$message"
+          {
+            echo '## Feedback delivery paused — queue preserved'
+            echo "$message"
+            echo 'The backend owner must reconcile the exact repository, main workflow_ref and audience with the intended owner. After a separate authorized repair, reverify that identity and restore the narrowly scoped delivery job. Do not add a timer or weaken OIDC verification.'
+          } >> "$GITHUB_STEP_SUMMARY"

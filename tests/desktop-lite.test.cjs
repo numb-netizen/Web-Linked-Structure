@@ -72,7 +72,7 @@ test('both packaged-app test phases share the actual quiz, three routine, worksh
 
 test('Lite CI checks both real packages before an explicitly requested draft and cannot replay the stale public publisher', () => {
   const ci = read('.github/workflows/desktop-lite.yml');
-  for (const text of ['tests/*lite*', 'data/lite-release.json', 'needs: [validate, linux, windows]', 'inputs.prepare_release',
+  for (const text of ['node scripts/lite-release.cjs --check', 'needs: [validate, linux, windows]', 'inputs.prepare_release',
     '--verify-linux', 'windows/test-package.ps1', 'lite-first.json', 'lite-restart.json', 'node scripts/lite-release.cjs --prepare release',
     '--draft --prerelease', 'refusing to overwrite', 'git ls-remote --tags origin', 'node scripts/check-feedback-service.cjs']) assert.ok(ci.includes(text), text);
   assert.doesNotMatch(ci, /--clobber|--draft=false|publish_beta|pull_request_target|secrets\.|DISABLE_SANDBOX/);
@@ -82,7 +82,7 @@ test('Lite CI checks both real packages before an explicitly requested draft and
   assert.match(attributes, /^desktop-lite\/\*\* text eol=lf$/m);
   assert.match(attributes, /^LICENSE text eol=lf$/m);
   assert.match(attributes, /^docs\/bangla-mcq-sheet\.csv -text /m, 'keep the deliberate BOM/CRLF CSV unchanged');
-  assert.ok(ci.includes("'.gitattributes'"));
+  assert.match(ci, /paths: \['desktop-lite\/\*\*', '\.github\/workflows\/desktop-lite\.yml'\]/, 'native CI is app-scoped; light CI still checks attributes and shared inputs');
 });
 
 function smokeReport(platform, restart) {

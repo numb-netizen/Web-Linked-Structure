@@ -2,9 +2,8 @@ name: Package CHUGC Study Portal
 
 on:
   push:
-    # Validate/package a version change; draft creation needs explicit dispatch.
-    branches-ignore: [main]
-    paths: ['LICENSE', 'LICENSES/**', 'THIRD-PARTY-NOTICES.txt', 'data/app-release.json', 'data/app-downloads.json', 'scripts/app-release.cjs', 'scripts/app-downloads.cjs', 'tests/app-release.test.cjs', 'tests/app-builds.test.cjs', '.github/workflows/app-release.yml']
+    branches: [main]
+    paths: ['android/**', 'desktop/**', '.github/workflows/app-release.yml']
   workflow_dispatch:
     inputs:
       prepare_release:
@@ -15,19 +14,21 @@ on:
 permissions:
   contents: read
 
+# Push checks supersede push checks only. A push must never cancel a manual signing/release.
 concurrency:
-  group: app-package-${{ github.ref }}
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && '-manual' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - run: node scripts/app-release.cjs --check
       - run: node --test tests/*.test.cjs
       - run: python3 -m unittest discover -s tests -p 'desktop_lite*.py' -v
@@ -40,17 +41,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - id: release
         run: node scripts/app-release.cjs --github-output >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
       - name: Install Android SDK components
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
       - name: Unit test and build the explicitly debug-signed beta
@@ -75,7 +77,7 @@ jobs:
           grep -F "package: name='$APP_ID' versionCode='$APP_CODE' versionName='$APP_VERSION'" release/ANDROID-VERIFICATION.txt
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "release/$APK_FILE" >> release/ANDROID-VERIFICATION.txt
           grep -F 'CN=Android Debug' release/ANDROID-VERIFICATION.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chugc-release-android
           path: release/*
@@ -98,8 +100,8 @@ jobs:
       run:
         working-directory: desktop
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
           cache: npm
@@ -135,7 +137,7 @@ jobs:
         run: |
           $p = Start-Process -FilePath 'dist/win-unpacked/CHUGC Study Portal.exe' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Packaged app test failed: $($p.ExitCode)" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chugc-release-${{ matrix.platform }}
           path: |
@@ -152,13 +154,14 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - id: release
         run: node scripts/app-release.cjs --github-output >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: chugc-release-*
           path: release
@@ -168,7 +171,7 @@ jobs:
           ls -lh release
           node scripts/app-release.cjs --prepare release
       - name: Retain verified installable candidates without publishing a release
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chugc-full-tested-candidate
           path: release/*
@@ -184,13 +187,14 @@ jobs:
       contents: write
       actions: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          package-manager-cache: false
       - id: release
         run: node scripts/app-release.cjs --github-output >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: chugc-full-tested-candidate
           path: release
