@@ -2,8 +2,9 @@
 
 ## Current form
 
-The website and future app builds from this source send feedback only to the site
-operator through the approved Google Apps Script deployment:
+The website and the fresh published beta.3 Android/Full/Lite apps from source
+`5e7d39aad85386b918d95ac781f14df92033160f` send feedback only to the site operator
+through the approved Google Apps Script deployment:
 
 `https://script.google.com/macros/s/AKfycbw3tHCOgdv2brR87JVGsVRZuXZJgn1IpvnbTUnnEBWFLz_t72gqwdGFbe3HLa-LOe22/exec`
 
@@ -71,9 +72,10 @@ Issue or pretend to send privately.
 
 ## Native application boundaries
 
-The existing Android storage origin, Electron protocol, Windows virtual host,
-Linux local port, app identities, profiles and signing/download records remain
-unchanged. No migration, data clearing, new signing key or public release is
+The Android storage origin, Electron protocol, Windows virtual host, Linux local
+port, app identities, profiles and persistent signer remain unchanged. Current
+download records now identify the verified fresh beta.3 packages; original
+producing source, old bytes and historical signing records remain distinguishable. No migration, data clearing, new signing key or public release is
 needed to use the current online form. Old packages retain their original bytes;
 they may still contain an old bundled form and should use the current online form
 until an appropriate site update/new build is installed.
@@ -134,6 +136,8 @@ gates remain in place.
    success is **not** independent live CORS or actual recipient-delivery proof.
 
 ## Separate, explicitly consented live check
+
+**Completed once; the permission is consumed.** [Run 46250190972](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250190972) passed at attempt 1: one anonymous/contact-blank submission, one plain-text POST and browser-readable `{accepted:true}`. The matching unique test marker was independently found in Gmail and only that matching message was read. No recipient address is published. There was no resend, unrelated mail access or mail mutation. Native/mock tests are still separate evidence; this one live delivery does not certify every contact variant/device or future availability.
 
 The maintainer has separately authorized one uniquely marked anonymous production
 form submission and an exact-marker Gmail delivery search. This does not turn

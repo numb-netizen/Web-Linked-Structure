@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "repository": "numb-netizen/Web-Linked-Structure",
   "full": {
-    "version": "1.0.0-beta.2",
-    "tag": "study-portal-v1.0.0-beta.2",
-    "releaseId": 453897206,
-    "sourceCommit": "559deb3ba38a4e746e3445a7499183d242f9cc35",
+    "version": "1.0.0-beta.3",
+    "tag": "study-portal-v1.0.0-beta.3",
+    "releaseId": 462250865,
+    "sourceCommit": "5e7d39aad85386b918d95ac781f14df92033160f",
     "files": {
-      "android": "CHUGC-Study-Portal-1.0.0-beta.2-android-debug.apk",
-      "windows": "CHUGC-Study-Portal-1.0.0-beta.2-windows-x64-setup.exe",
-      "linux": "CHUGC-Study-Portal-1.0.0-beta.2-linux-x86_64.AppImage"
+      "android": "CHUGC-Study-Portal-1.0.0-beta.3-android-debug.apk",
+      "windows": "CHUGC-Study-Portal-1.0.0-beta.3-windows-x64-setup.exe",
+      "linux": "CHUGC-Study-Portal-1.0.0-beta.3-linux-x86_64.AppImage"
     }
   },
   "lite": {
-    "version": "1.0.0-beta.2",
-    "tag": "study-portal-lite-v1.0.0-beta.2",
-    "releaseId": 453896713,
-    "sourceCommit": "559deb3ba38a4e746e3445a7499183d242f9cc35",
+    "version": "1.0.0-beta.3",
+    "tag": "study-portal-lite-v1.0.0-beta.3",
+    "releaseId": 462250433,
+    "sourceCommit": "5e7d39aad85386b918d95ac781f14df92033160f",
     "files": {
-      "windows": "CHUGC-Study-Portal-Lite-1.0.0-beta.2-windows-x64.zip",
-      "linux": "CHUGC-Study-Portal-Lite-1.0.0-beta.2-linux.deb"
+      "windows": "CHUGC-Study-Portal-Lite-1.0.0-beta.3-windows-x64.zip",
+      "linux": "CHUGC-Study-Portal-Lite-1.0.0-beta.3-linux.deb"
     }
   }
 }

@@ -21,6 +21,38 @@ Full's extra debug-signed Android archive is **not** one of those five and is no
 included in the GHCR bundle. It is never an update to a release-signed install.
 Windows Full/Lite remain **unsigned**; the Android key does not sign them.
 
+## Published current-version evidence
+
+All three new prereleases are public, producing source
+`5e7d39aad85386b918d95ac781f14df92033160f`:
+
+| Release | ID | Successful producing run |
+| --- | ---: | --- |
+| [Signed Android beta.3](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.3-android-signed) | 462252624 | [46250300144](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250300144) |
+| [Full beta.3](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.3) | 462250865 | [46250295423](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250295423) |
+| [Lite beta.3](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.3) | 462250433 | [46250297680](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250297680) |
+
+[Publication run 46251159854](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46251159854)
+succeeded at that source, attempt 1. It downloaded/rehashed the actual public
+Release files, repeated signer/Lite checks, uploaded the five-installer bundle,
+then pulled by digest with authentication and rehashed **all restored files**.
+Its original `anonymousPullVerified:true` field was **manifest-only evidence**,
+not anonymous blob-download proof. The GitHub package page also reports Public.
+A separate credential-free actual-file verification is tracked below; do not
+infer it from either authenticated readback or the original field name.
+
+Immutable download reference:
+
+```text
+ghcr.io/numb-netizen/web-linked-structure-apps@sha256:16165c8b650c02ccc53494283358fdbc0f630dd7c35a3c5d4c0349bba122e289
+```
+
+[data/app-packages.json](../data/app-packages.json) records the digest, original
+source/run/release IDs and exact sizes/SHA-256 of **five** installers. The Full
+release's additional debug APK is intentionally excluded. The five historical
+Releases/29 assets and all original tag targets were compared after publication
+and remain unchanged. No historical installer was mirrored or relicensed.
+
 ## Native build and publication gates
 
 1. Review/merge source only after local tests and exact-head website CI pass.
@@ -43,8 +75,11 @@ Windows Full/Lite remain **unsigned**; the Android key does not sign them.
 
 ## GHCR: a download-only OCI bundle
 
-`.github/workflows/app-packages.yml` is **manual/main only**, with a noncancelling
-publication concurrency group. It does not build apps, publish native Releases,
+`.github/workflows/app-packages.yml` publication is **manual/main only**, with a
+noncancelling publication concurrency group. Its separate credential-free
+`public-download` verification job may run on a reviewed working branch, with
+`contents: read` only; that path never stages native releases, logs into GHCR,
+gets a package token or uploads/retags anything. It does not build apps, publish native Releases,
 consume signing secrets or run production feedback tests. Default mode
 `verify_existing` never creates anything; `publish` also requires the explicit
 `confirm_publish=true` input.
@@ -72,7 +107,12 @@ binary is SHA-256 pinned. An existing tag, denied/ambiguous registry response or
 network error refuses publication; nothing is overwritten. There is no mutable
 `latest` tag. After upload, the job validates every manifest layer, **pulls by
 immutable registry digest and rehashes every restored file**. Its separate
-anonymous manifest check reports whether public registry access really works.
+anonymous check fetches the manifest into an isolated empty registry config,
+verifies its raw digest, downloads **actual blobs** into a fresh directory, checks
+the exact safe filename allowlist and rehashes every file. Manifest success alone
+sets only `anonymousManifestAccessVerified`; `anonymousDigestPinnedPullVerified`
+(and the corrected `anonymousPullVerified` alias) require a complete matching
+actual-file download.
 
 The versioned reference is:
 
@@ -80,9 +120,10 @@ The versioned reference is:
 ghcr.io/numb-netizen/web-linked-structure-apps:1.0.0-beta.3
 ```
 
-This reference is a planned/current-version destination, **not evidence by itself
-that upload/public visibility has completed**. The workflow result records the
-actual digest, producing source and authenticated/anonymous verification states.
+This version was actually uploaded by the linked publication run; the digest
+above is its immutable result, not a planned destination. Public page/manifest
+access and authenticated readback have separate evidence from anonymous installer
+bytes. No visibility mutation was needed or performed by this agent.
 Ordinary users should use the [download page](https://chugc.cc.cd/android-app/).
 A GHCR client can download the complete five-installer bundle with:
 
@@ -100,11 +141,41 @@ IDs/URLs, source/run provenance and public asset hashes. Source-specific licence
 third-party and preserved AGPL notices accompany the files without retroactively
 relicensing older releases.
 
-## GHCR visibility is a separate owner action
+## Independent anonymous installer download
 
-GitHub's personal-account container packages default to **private**. Linking a
-public repository grants repository access permissions but does not automatically
-make a new package publicly pullable. GitHub exposes the owner-facing visibility
+Run this workflow in `verify_existing` mode from the reviewed working branch to
+execute **only** `public-download`; the main-only staging/login/publishing jobs
+are skipped. Supply the original source and native run IDs from the table above.
+`verify-public` reads the committed immutable publication record, not an arbitrary
+registry URL. It supplies ORAS with an empty auth config and isolated HOME, a
+minimal environment without GH_TOKEN/GITHUB_TOKEN/PACKAGE_TOKEN, and never logs
+in. It validates the raw manifest digest and safe names **before** pulling, then
+verifies every restored file, original source/releases and all five installer
+hashes against the independent committed record. Missing/corrupt bytes, denied
+blobs or a public manifest alone cannot pass. Only sanitized JSON evidence is
+retained, not credentials, downloaded installers or user profiles.
+
+**Completed:** [independent run 46252429865](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46252429865),
+attempt 1, ran the `public-download` job successfully from reviewed tooling source
+`eaf84de45bb233efbbbf68dcb39f14d8ec10b70a`. Main-only `verify` and `publish` jobs
+were skipped. The isolated anonymous client fetched the pinned raw manifest and
+**all actual blobs**, then rehashed every restored file; all five installer
+sizes/SHA-256 exactly matched the committed Release-derived record. Both
+`anonymousManifestAccessVerified` and `anonymousDigestPinnedPullVerified` are now
+true in [the public record](../data/app-packages.json). There was no registry
+login, write, retag, native rebuild, visibility change or feedback/mail access.
+
+Local isolated fixtures separately cover public-manifest/denied-blob,
+corrupt/missing bytes, wrong manifest digest, empty credentials and a successful
+full download. They test the verifier, not public network availability; the
+linked independent run supplies the actual anonymous-download evidence.
+
+## If GHCR visibility needs an owner action
+
+New personal-account container packages can default to **private**. Linking a
+public repository is not by itself public-download proof. This beta.3 package's
+public page and anonymous manifest access were independently observed; do not
+ask the owner to change visibility unless a new failed check actually needs it. GitHub exposes the owner-facing visibility
 change in package settings, not the documented package REST/GraphQL mutations
 available to this publisher. Do not request/store a PAT or automate an account
 login to bypass it.
@@ -115,14 +186,24 @@ choose **Change visibility → Public**, and confirm the package name. Making a
 package public is not reversible to private; review before confirming. Then run
 this workflow in **`verify_existing`** mode with the same source/run IDs: it
 verifies the existing digest without republishing, retagging or rebuilding.
-Until that anonymous check succeeds, describe it as an uploaded/verified package
-with **public visibility unverified/pending**, not a completed public download.
+Until anonymous **actual-file** verification succeeds, distinguish any observed
+public page/manifest from unverified public blob downloads. An authenticated
+full pull does not fill that evidence gap.
 
 Official GitHub documentation source:
 [visibility](https://github.com/github/docs/blob/main/content/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility.md),
 [container registry](https://github.com/github/docs/blob/main/content/packages/working-with-a-github-packages-registry/working-with-the-container-registry.md).
 
 ## One explicitly consented feedback delivery check
+
+**Completed; do not repeat.** [Run 46250190972](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250190972)
+succeeded at attempt 1 with one contact-blank form submission, one plain-text POST
+and readable `{accepted:true}`. The exact marker's Gmail message was separately
+verified privately. No direct email substitute, unrelated message access or mail
+mutation was used. Recipient address, mailbox ID and redirect tokens are not
+published. This proves that one delivery, not every client/contact variant or
+future availability.
+
 
 Ordinary regressions, native smoke tests and release transport checks remain
 **offline/mocked**; a green result does not prove recipient delivery.

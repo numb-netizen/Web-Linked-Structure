@@ -1,64 +1,72 @@
 # CHUGC Study Portal: Android, Windows ও Linux
 
-**নতুন publication-এর অনুমোদিত পরিধি:** বর্তমান optional-contact source থেকে নতুন পাঁচটি user-facing installer Releases এবং download-only GHCR bundle-এ দেওয়ার [প্রক্রিয়া/যাচাই/visibility নির্দেশনা](app-packages.md)। পুরোনো release/tag/assets বা pre-policy candidate বদলাবে না। নিচের published records নতুন assets সফলভাবে প্রকাশ/যাচাই না হওয়া পর্যন্ত এগোবে না।
+## বর্তমান প্রকাশিত beta.3
 
-**নতুন build প্রস্তুতি:** beta.3 / Android versionCode 3 দিয়ে পাঁচটি signed-Android/Full/Lite candidate তৈরি ও পরীক্ষা করার প্রক্রিয়া [আলাদা নথিতে](app-beta3-builds.md) আছে। এটি নতুন public release নয়; নিচের beta.2 download links এখনো প্রকাশিত সংস্করণকেই নির্দেশ করে।
+অনুমোদিত পাঁচটি user-facing installer **GitHub Releases ও GitHub Packages-এর download-only OCI bundle-এ প্রকাশিত**। সবগুলোর producing source **`5e7d39aad85386b918d95ac781f14df92033160f`**; পুরোনো `748c503` beta.3 candidates নয়। [সাধারণ download page](https://chugc.cc.cd/android-app/) · [Packages, digest ও যাচাই](app-packages.md) · [public hashes/record](../data/app-packages.json)। পুরোনো `.html` link-ও বহাল।
 
-**ব্যবহারনীতির সীমা:** [নতুন অনুমতিনির্ভর নীতি](licensing-policy.md) শুধু প্রয়োজনীয় স্বত্ব/অনুমোদন থাকা নতুন নিজস্ব কাজে প্রযোজ্য। নিচের প্রকাশিত অ্যাপ ও `748c503` source-এর beta.3 candidates তাঁদের সঙ্গে দেওয়া আগের শর্তেই থাকে; নতুন source-এর `LICENSE` দিয়ে পুরোনো build-কে relabel করবেন না। Third-party ও আগে দেওয়া AGPL/GPL অধিকার বহাল।
+- **Signed Android:** [`study-portal-v1.0.0-beta.3-android-signed`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.3-android-signed), release ID `462252624`, ঠিক পাঁচটি public file।
+- **Full Windows/Linux:** [`study-portal-v1.0.0-beta.3`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.3), release ID `462250865`, ছয়টি asset-এ পরীক্ষামূলক debug Android archive-ও আছে।
+- **Lite Windows/Linux:** [`study-portal-lite-v1.0.0-beta.3`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.3), release ID `462250433`, ছয়টি public file।
 
-প্রধান **Android release-signed beta**: [`study-portal-v1.0.0-beta.2-android-signed`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2-android-signed)। Windows/Linux Full এবং পুরোনো debug Android আছে অপরিবর্তিত [`study-portal-v1.0.0-beta.2`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2)-এ; Lite-এর release আলাদা। সাধারণ ব্যবহারকারীর ডাউনলোড পেজ: https://chugc.cc.cd/android-app.html । ঐতিহাসিক পেজের filename রাখা হয়েছে যাতে বিদ্যমান navigation/deep link না ভাঙে।
+| Platform | প্রধান package | Bytes |
+| --- | --- | ---: |
+| Android 6.0+ | `CHUGC-Study-Portal-1.0.0-beta.3-android-release.apk` | 13,269,533 |
+| Windows 10/11 x64 Full | `CHUGC-Study-Portal-1.0.0-beta.3-windows-x64-setup.exe` | 115,524,698 |
+| Linux x86_64 Full | `CHUGC-Study-Portal-1.0.0-beta.3-linux-x86_64.AppImage` | 131,426,511 |
+| Windows 10 1903+/11 x64 Lite | `CHUGC-Study-Portal-Lite-1.0.0-beta.3-windows-x64.zip` | 4,463,010 |
+| Debian/Ubuntu-compatible Lite | `CHUGC-Study-Portal-Lite-1.0.0-beta.3-linux.deb` | 3,851,312 |
 
-## প্যাকেজ ও পরিচয়
+Full-এর `CHUGC-Study-Portal-1.0.0-beta.3-android-debug.apk` কেবল **debug-signed/debuggable archive**; প্রধান Android বা GHCR-এর পাঁচ installer-এর একটি নয়। Windows Full/Lite এখনো **unsigned**। Linux package-এ নতুন platform signature যোগ করা হয়নি।
 
-| Platform | Package | Application identity |
+## কী পরিবর্তন অ্যাপে আছে
+
+এই source-এর Android, Full ও Lite-এ private Google Apps Script feedback, আলাদা ঐচ্ছিক নাম/ইমেইল এবং label/line break-সহ মোট ৫০০ অক্ষরের body budget আছে। নাম/ইমেইল খালি রেখে পাঠানো যায়; মতামত শুধু সাইট পরিচালকের কাছে যায়, public Issue নয়। Failure/timeout/quota-তে লেখা থাকে এবং pending edits-কে unsent বলা হয়। Transport পাঁচটি plain-text JSON field-ই রাখে; [পুরো contract](feedback-worker.md)।
+
+College archive/gallery, dated Board references, native-safe clean URLs, local fonts, তিন routine, tracker ও MCQ একই producing snapshot-এর অংশ। Web directory aliases শুধু Pages-এ; native bundle flat pages রাখে। Publication-পরবর্তী download-page/docs সংশোধন installer-এর producing source বদলায় না; apps-কে পরবর্তী web commit থেকে বানানো বলে relabel করা হয়নি। Desktop content update-এ নতুন package লাগে; Android hash-checked site-content update কেবল user consent-এর পর সক্রিয় করে, binary auto-update নয়।
+
+## পৃথক পরীক্ষার প্রমাণ
+
+সব producing run একই source-এ success/attempt 1:
+
+| Gate | Run | ফল |
 | --- | --- | --- |
-| Android 6.0+ (প্রধান, signed) | `CHUGC-Study-Portal-1.0.0-beta.2-android-release.apk` | `bd.edu.chugc.studyportal` |
-| পুরোনো Android archive (debug) | `CHUGC-Study-Portal-1.0.0-beta.2-android-debug.apk` | একই ID, **ভিন্ন signing key** |
-| Windows 10/11 x64 | `CHUGC-Study-Portal-1.0.0-beta.2-windows-x64-setup.exe` | Electron app ID `bd.edu.chugc.studyportal.desktop` |
-| Linux x86_64 | `CHUGC-Study-Portal-1.0.0-beta.2-linux-x86_64.AppImage` | executable `chugc-study-portal` |
+| Full | [46250295423](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250295423) | validation, Windows/Linux actual packaged-app smoke, Android debug checks, candidate ও draft |
+| Lite | [46250297680](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250297680) | দুই actual package-এ first launch ও process restart/persistence, size caps ও provenance |
+| Persistent-key Android | [46250300144](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250300144) | offline non-debuggable release-payload instrumentation, pinned signing/payload, actual signed APK install/launch ও rejected `run-as` |
+| Android online/update | [46250337134](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250337134) | live WebView/site-update checks; feedback জমা দেয় না |
+| Website regression | [46250159581](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250159581) | Node ও mobile/desktop browser suites |
+| Producing-source Pages | [46250159482](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250159482) | source-site deployment; native publication-এর বিকল্প নয় |
+| Releases → GHCR | [46251159854](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46251159854) | public release bytes download/hash, signer/Lite recheck, upload ও authenticated digest-pinned full readback |
+| Anonymous GHCR bytes | [46252429865](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46252429865) | login/token ছাড়া pinned manifest ও actual blobs pull, সব file rehash এবং পাঁচ installer-এর independent record match; publish/staging jobs skipped |
 
-Android namespace/source package ইচ্ছাকৃতভাবে `bd.edu.hsc2027`-তেই আছে; installable application ID আলাদা। আগে ডাউনলোড করা Temp/HSC 2027 app overwrite হয় না। নতুন app, পুরোনো app, browser ও device-এর tracker আলাদা; automatic migration/sync নেই। পুরোনো তথ্য রাখতে পুরোনো app/data মুছবেন না। Tracker-এর বিদ্যমান `hsc2027:*` keys ও site-এর quiz/রুটিন অপরিবর্তিত।
+Native feedback tests **offline/mocked**। আলাদা একবারের অনুমতিপ্রাপ্ত [live test 46250190972](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250190972)-এ contact-blank form-এর একটি plain-text POST browser-readable `{accepted:true}` পেয়েছে; exact test marker-এর Gmail receipt পৃথকভাবে ব্যক্তিগতভাবে যাচাই হয়েছে। আর submission/mail access করা হয়নি। এটি সব device, contact variant, quota বা ভবিষ্যৎ delivery পরীক্ষা নয়।
 
-পূর্ণ Windows installer ও Linux AppImage-এ Chromium/Electron bundle করা হয়; আলাদা .NET বা WebView2 Runtime লাগে না। নতুন beta.2-তে এই রিপোর নিজস্ব feedback form আছে; পুরোনো beta.1 release ও তার bytes অপরিবর্তিত। পাশাপাশি `desktop-lite/`-এর **আলাদা ছোট system-library সংস্করণ** [`study-portal-lite-v1.0.0-beta.2`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.2) Windows x64 ZIP / Linux .deb দেয়; তার prerequisites, testing ও publication আলাদা: [Lite নির্দেশনা](lite-applications.md)। ARM desktop native build দাবি করা হচ্ছে না।
+## পরিচয়, data ও signing নিরাপত্তা
 
-## Beta signing ও নিরাপত্তা
+- Android application ID `bd.edu.chugc.studyportal`; source namespace `bd.edu.hsc2027` থাকলেও পুরোনো ওই ID-এর app/data আলাদা। VersionCode **3**। আগের release-signed beta.2-এর persistent signer-ই reuse হয়েছে; নতুন key তৈরি/provision হয়নি। [Signed beta.3 checksum/public certificate/exact provenance](android-signed-beta3-release-notes.md), [key reuse/backup guide](android-signing.md)।
+- **Full archive-এর debug APK-গুলোর signer আলাদা।** Signed APK দিয়ে সেগুলো সরাসরি update হয় না; একই ID বলে পাশাপাশি install-এর দাবিও নয়। **Progress রাখতে app আনইনস্টল বা data clear করবেন না।** পুরোনো app রেখে অনলাইন সাইট/form ব্যবহার করুন। Automatic export/migration/sync বা signature-check bypass নেই।
+- Full desktop app ID `bd.edu.chugc.studyportal.desktop`, executable `chugc-study-portal`; Chromium/Electron bundled, আলাদা .NET/WebView2 লাগে না। Linux AppImage-এ execute permission, FUSE/system-library support লাগতে পারে; root বা sandbox-disable নির্দেশনা নয়।
+- [Lite](lite-applications.md) shared system engine ব্যবহার করে: Windows .NET Framework 4.8+/WebView2; Linux Python/PyGObject/GTK3/WebKitGTK 4.1 (2.40+)। দুই archive-ই 12 MiB-এর নিচে; dependency download/disk/RAM এই মাপের অংশ নয়। ARM/সব distro-তে native GUI পরীক্ষা দাবি নয়।
+- Android intercepted origin, Lite virtual host/local port, profiles ও `hsc2027:*` tracker keys অপরিবর্তিত। Full/Lite/Android/browser/device-এর progress আলাদা; cross-app transfer নেই। সব পুরোনো device/profile update করে পরীক্ষা করা হয়েছে—এমন দাবিও নয়।
+- Node integration বন্ধ, context isolation/sandbox/default-deny permission ও narrow request policies অক্ষত। Portal password নেওয়া হয় না। বাইরের video/portal/WhatsApp/feedback-এ internet লাগে।
+- Android signing Windows/Linux-কে sign করে না। Play Store/Play Protect certification, SmartScreen warning-মুক্তি বা পূর্ণ security audit দাবি নয়। Security বন্ধ না করে trusted source/hash যাচাই করুন; [desktop signing guide](desktop-signing.md)।
 
-- প্রধান Android APK **release-signed ও non-debuggable**; owner-এর persistent key provision সম্পূর্ণ। এটি sideloaded beta, Play Store certification নয়; Play Protect/installation warning সরার নিশ্চয়তা নেই। [Public fingerprint, APK checksum ও exact provenance](android-signed-release-notes.md)।
-- [স্থায়ী Android signing workflow](android-signing.md)-এর producing [run 45046015701](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/45046015701) exact source `6b62d78d10af2a75c6691d8272ef8e50619fc3e1` থেকে offline release-payload instrumentation, pinned signature/payload এবং actual signed APK install/launch/rejected-run-as পাস করেছে। নতুন permanent key নয়—পরের release-এ একই backed-up key reuse করুন।
-- **Archive-এর debug-signed/debuggable beta.1/beta.2 APK-এর key আলাদা; নতুন release-signed APK দিয়ে সেগুলো সরাসরি update হবে না।** একই application ID বলে পাশে আলাদা install-এর দাবিও নয়। পুরোনো progress রাখতে app আনইনস্টল/data clear করবেন না; পুরোনো app রেখেই সাইট/feedback ব্যবহার করুন। Automatic export/migration/sync নেই। পুরোনো tags/assets/hashes বদলানো হয়নি।
-- Windows build **unsigned**; SmartScreen সতর্ক করতে পারে। CI-র throwaway signing certificate শুধু পরীক্ষার জন্য, release-এ যায় না। বিশ্বস্ত production certificate ছাড়া signed দাবি করা হয় না। Protected `windows-signing` workflow-র নিরাপত্তা শর্ত অপরিবর্তিত; Full/Lite ও Linux-এর করণীয় [Desktop signing নির্দেশনা](desktop-signing.md)-এ। Android key এগুলো sign করে না।
-- Linux AppImage চালাতে distro-উপযোগী system libraries/FUSE/sandbox support লাগতে পারে। Root বা `--no-sandbox` ব্যবহারকারীর নির্দেশনা নয়; headless CI-র sandbox flag শুধু isolated test runner-এর জন্য।
-- App navigation শুধু bundled pages-কে privileged renderer-এ রাখে। Desktop-এ Node integration বন্ধ, context isolation ও sandbox চালু; permissions deny থাকে। বাইরের portal/video/browser link-এ app privilege দেওয়া হয় না। কোনো analytics/account বা tracker/profile সংগ্রহ যোগ হয়নি। বর্তমান feedback form-এ ব্যবহারকারী যোগাযোগ চাইলে নিজেই নাম/ইমেইল ঐচ্ছিক ঘরে দিতে পারেন; না দিলেও পাঠানো যায়। ফর্ম Google Apps Script দিয়ে শুধু সাইট পরিচালকের কাছে পাঠায়; কোনো automatic public Issue বা native profile/tracker সংগ্রহ নয়। পুরোনো bundled form-এ অবসরপ্রাপ্ত endpoint থাকতে পারে; [বর্তমান অনলাইন ফর্ম](https://chugc.cc.cd/feedback.html) ও [transport/retirement নির্দেশনা](feedback-worker.md) দেখুন।
+## Immutable build/publication contract
 
-## Release contract ও build
+`data/app-release.json` ও `data/lite-release.json` native build identities/versions; **প্রকাশিত** links পৃথক `data/app-downloads.json` ও `data/android-signed-release.json`-এ। Future version bump/build করলেই download pointer এগোবে না। `node scripts/app-release.cjs --check` ও `node scripts/lite-release.cjs --check` উভয় contract/site links আলাদাভাবে মেলায়। `data/app-packages.json` original source/run/release IDs, five installer hashes ও immutable registry digest রাখে।
 
-`data/app-release.json` পরবর্তী native build/version/ID ও তিন-platform Full/debug packaging contract; প্রকাশিত Full/Lite download links আলাদা `data/app-downloads.json`-এ pin করা থাকে, যাতে ভবিষ্যৎ build প্রস্তুত করলেই সাইটে ভাঙা download link না যায়। তার debug filename/tag বদলে পুরোনো bytes-কে signed বলা যাবে না। **প্রধান signed Android publication আলাদা** `data/android-signed-release.json`-এ: reviewed exact source/run/release ID, public certificate fingerprint, পাঁচটি public asset-এর GitHub-reported size/digest। এটি private signing-এর input নয় এবং ভবিষ্যৎ native build version-এর চেয়ে published download version পিছিয়ে থাকতে পারে। `node scripts/app-release.cjs --check` দুই contract ও site-এর primary-signed/archival-debug/অপরিবর্তিত desktop links আলাদাভাবে মিলিয়ে দেখে। নতুন version-এ native versionCode/Gradle/package.json/lockfile মেলাতে হবে; সফলভাবে নতুন signed release যাচাই ও প্রকাশের পরেই publication record/site links বদলাবেন।
+নতুন publication-এর জন্য:
 
-`.github/workflows/app-release.yml` (**Package CHUGC Study Portal**) working branch-এ version manifest/workflow বদলালে, অথবা manual dispatch-এ native package যাচাই করে; draft তৈরির জন্য আলাদা manual `prepare_release=true` লাগে:
+1. Local/website regression ও exact-head PR CI green করে reviewed source main-এ merge করুন। Heavy native push checks শুধু main/app-owned paths-এ; unnecessary rebuild/PR duplication নয়।
+2. একই reviewed main source থেকে Full/Lite-এ explicit `prepare_release=true`, protected Android-এ `prepare_signed_draft=true`। সব native gates শেষে **draft** হয়, automatic public release নয়। Existing release/tag/asset refuse করে; rebuild-এ নতুন version দিন।
+3. Exact source/run, required successful jobs, actual package tests, Android public signer/payload/install, hash/size, Lite caps, notices ও release notes review করুন। তারপর শুধু নতুন সম্পূর্ণ version tag/ID-এর draft পৃথকভাবে public prerelease করুন। `/releases/latest` ব্যবহার নয়।
+4. GHCR publisher-এর source/run/hash/native/signer gates পার করে explicit `mode=publish`/`confirm_publish=true` দিন। পুরোনো version mirror, tag overwrite, mutable latest tag বা runnable image নয়। Anonymous **actual blob pull/rehash**-কে manifest/visibility check থেকে আলাদা যাচাই করুন; [guide](app-packages.md)।
+5. কেবল verified publication-এর পর current records/site links update করুন, green-check PR merge করে exact-source Pages ও live page যাচাই করুন। Download/docs deployment নতুন installer build বা producing source-এর প্রমাণ নয়।
 
-1. Node regressions ও Python policy tests চালায়।
-2. Android unit tests + debug APK/instrumentation APK build করে; `aapt` দিয়ে identity/version এবং `apksigner` দিয়ে certificate/signature যাচাই করে।
-3. Windows ও Linux native runner-এ source এবং packaged-app offline smoke tests চালায়: navigation, persisted chapter tracker, তিনটি study plan, ১৩০-question MCQ শুরু/উত্তর/submit এবং worksheet; network-blocked feedback ও mocked success/quota/server-failure/edit-retention।
-4. ঠিক তিনটি package-এর format header/size পরীক্ষা করে, SHA-256 checksum ও source/run provenance তৈরি করে।
-5. কেবল তিন platform সফল এবং manual `prepare_release=true` হলে **draft prerelease** তৈরি করে; কখনো automatic public release নয়। বিদ্যমান release/tag overwrite করে না।
+Binary, unpacked app, dependency tree বা keystore Git-এ নয়। GitHub Releases per-device download দেয়; GHCR একই পাঁচ installer-এর **download-only OCI artifact**, phone installer format বা runnable Docker image নয়।
 
-আলাদা Android online/offline emulator ও তেরো-suite website CI-ও review করতে হবে। Package workflow-এর draft-ই এই অতিরিক্ত check-গুলোর success-এর বিকল্প নয়। Release-এর `BUILD-INFO.json`-এ exact source commit ও build run থাকে। Source/version পুনরায় build করতে হলে নতুন version/tag দিন; প্রকাশিত bytes clobber করবেন না।
+## ঐতিহাসিক সীমা ও লাইসেন্স
 
-### Signed Android publication ও site deployment
+আগের পাঁচটি beta.1/beta.2 Releases-এর ২৯টি asset ও সব পুরোনো tag target publication-এর পরে baseline-এর সঙ্গে অপরিবর্তিত পাওয়া গেছে। [Signed beta.2 notes](android-signed-release-notes.md), [pre-policy beta.3 candidate evidence](app-beta3-builds.md) আলাদা রাখুন; version string এক হলেও source SHA আলাদা।
 
-বর্তমান signed Android-এর [release notes](android-signed-release-notes.md) ও [key/workflow guide](android-signing.md) দেখুন। নতুন Android release-এর ক্ষেত্রে **Android signing workflow** ব্যবহার করুন; নিচের পুরোনো Full/debug publisher দিয়ে প্রধান signed APK তৈরি হয় না। Five-file allowlist, exact producing-run source, pinned signer, non-debuggable identity, payload tests, actual signed install এবং public digests review করে পৃথক `study-portal-v<version>-android-signed` draft publish করুন। পুরোনো Full/Lite release বা tag retarget/clobber নয়।
-
-### ঐতিহাসিক Full/debug publisher-এর publication rules
-
-1. Draft-এর exact source SHA ও successful native/website/emulator runs যাচাই করুন। তিনটি filename, `SHA256SUMS.txt`, `BUILD-INFO.json`, `ANDROID-VERIFICATION.txt` এবং warnings review করুন।
-2. Explicit version tag দিয়ে draft publish করুন, যেমন `gh release edit study-portal-v1.0.0-beta.2 --draft=false --prerelease`। কোনো key/password এই command-এ লাগে না।
-3. Release API-তে তিন binary asset-এর nonzero size/digest ও public URL আছে নিশ্চিত করুন; তারপর green-check PR merge করে site links deploy করুন। `/releases/latest` ব্যবহার করা হয় না, কারণ prerelease সেখানে নাও আসতে পারে।
-4. Pages deployment ও live download page যাচাই করুন। Site update করা আর নতুন native binary publish করা আলাদা কাজ।
-
-Release binary, unpacked app, node_modules বা keystore Git-এ রাখা হয় না। Binaries GitHub Releases-এ, CI scratch/artifacts পৃথক storage-এ থাকে। GitHub Packages/OCI phone installer নয়; এই user-facing publication GitHub Releases-এই।
-
-## Offline scope
-
-বাংলা font, পড়ার পেজ, local tracker, তিনটি study routine ও MCQ offline snapshot-এর অংশ। Desktop-এ নতুন snapshot পেতে নতুন app build প্রয়োজন। Android শুধু `https://chugc.cc.cd/` থেকে সম্পূর্ণ SHA-256-যাচাইকৃত update প্রস্তুত করে এবং user consent-এর পর সক্রিয় করে; interrupted update পুরোনো সম্পূর্ণ copy রাখে। কোনো binary auto-install/update নেই।
-
-একই Android installation-এর storage compatibility-এর জন্য internal intercepted origin `https://hsc2027.de5.net` রাখা হয়েছে; এই host-এ page fetch করে app চলে না। Online update base নতুন domain-ই। External links, feedback, YouTube, WhatsApp ও college portal-এর জন্য internet প্রয়োজন। Portal credentials কেবল portal-এই ব্যবহার করতে হবে।
+[Permission-based policy](licensing-policy.md) শুধু প্রয়োজনীয় স্বত্ব/অনুমোদন থাকা নতুন নিজস্ব কাজে প্রযোজ্য। Existing AGPL/GPL grants, inherited contributions ও third-party terms বহাল; পুরোনো package/candidate-কে নতুন LICENSE দিয়ে relabel নয়। GHCR-এ exact producing source-এর LICENSE, third-party ও legacy-AGPL notices থাকে। অন্য backend, pending feedback queue/SQL/records বা Temp service এই publication-এ পরিবর্তন হয়নি।

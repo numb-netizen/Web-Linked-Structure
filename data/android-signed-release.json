@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "repository": "numb-netizen/Web-Linked-Structure",
-  "version": "1.0.0-beta.2",
-  "tag": "study-portal-v1.0.0-beta.2-android-signed",
-  "releaseId": 454599240,
-  "sourceCommit": "6b62d78d10af2a75c6691d8272ef8e50619fc3e1",
-  "workflowRun": "https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/45046015701",
-  "file": "CHUGC-Study-Portal-1.0.0-beta.2-android-release.apk",
+  "version": "1.0.0-beta.3",
+  "tag": "study-portal-v1.0.0-beta.3-android-signed",
+  "releaseId": 462252624,
+  "sourceCommit": "5e7d39aad85386b918d95ac781f14df92033160f",
+  "workflowRun": "https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250300144",
+  "file": "CHUGC-Study-Portal-1.0.0-beta.3-android-release.apk",
   "android": {
     "applicationId": "bd.edu.chugc.studyportal",
-    "versionCode": 2,
+    "versionCode": 3,
     "minSdk": 23,
     "debuggable": false,
     "debugSigned": false,
@@ -25,22 +25,22 @@
     {
       "file": "ANDROID-VERIFICATION.txt",
       "bytes": 2349,
-      "sha256": "2c078096b88633680bdc7663f57b667875147062d33e6354c80af26ea1979233"
+      "sha256": "65e2f8bb23eed75a99ca0db4b9babf43d18ccfdfa50af833a22bba280913fe95"
     },
     {
       "file": "BUILD-INFO.json",
       "bytes": 1197,
-      "sha256": "867f0e88e25f68011c67114edacbfbeb8335c1801a226fc76947de32261b57d2"
+      "sha256": "ebfac506e1f982ee02b2e77dce0089185378d407ae954fecac6ee047c97d1b4a"
     },
     {
-      "file": "CHUGC-Study-Portal-1.0.0-beta.2-android-release.apk",
-      "bytes": 4150762,
-      "sha256": "3423325779d6d0ae713f5495f3c0d8a9bc70039c6fd3171b38df2f10e5a094ec"
+      "file": "CHUGC-Study-Portal-1.0.0-beta.3-android-release.apk",
+      "bytes": 13269533,
+      "sha256": "fe33475b2e65a0eb554b14766c92a99011bde25374c824470cf8ee219c5ec87d"
     },
     {
       "file": "SHA256SUMS.txt",
       "bytes": 382,
-      "sha256": "a9ef9bf7ebd4b1398a9d2fd00c88bd6a3942d7ee0de7f1bf0fbaa8dfeb635f48"
+      "sha256": "fbdc9e1ea36ce19d2b9724ae0a08f57ae85bc180af96be330a4e12826f16400b"
     }
   ]
 }

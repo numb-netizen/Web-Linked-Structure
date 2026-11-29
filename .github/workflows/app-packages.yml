@@ -134,3 +134,42 @@ jobs:
           path: ${{ runner.temp }}/app-packages-result.json
           if-no-files-found: ignore
           retention-days: 30
+
+  public-download:
+    # Read-only verification may run from a reviewed working branch. Native
+    # staging, registry login and publication above still require main.
+    if: github.repository == 'numb-netizen/Web-Linked-Structure' && github.event_name == 'workflow_dispatch' && inputs.mode == 'verify_existing'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Test public-download isolation and hash validation without network requests
+        run: node --test tests/app-packages.test.cjs
+      - name: Install checksum-pinned public ORAS CLI without registry authentication
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://github.com/oras-project/oras/releases/download/v1.4.0/oras_1.4.0_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/oras.tar.gz"
+          echo 'd8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1  '"$RUNNER_TEMP/oras.tar.gz" | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/oras-bin"
+          tar -xzf "$RUNNER_TEMP/oras.tar.gz" -C "$RUNNER_TEMP/oras-bin" oras
+          echo "$RUNNER_TEMP/oras-bin" >> "$GITHUB_PATH"
+      - name: Independently download anonymous actual blobs by pinned digest and rehash all five installers
+        run: node scripts/app-packages.cjs verify-public "$RUNNER_TEMP/public-installer-download"
+      - name: Retain only public download evidence, never installer binaries or authentication
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-packages-public-download
+          path: ${{ runner.temp }}/app-packages-public-download.json
+          if-no-files-found: ignore
+          retention-days: 30

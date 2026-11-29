@@ -27,10 +27,10 @@ The legacy Full pipeline also produces an explicitly debug-signed Android **test
 
 ## Build version versus published downloads
 
-- `data/app-release.json` and `data/lite-release.json` describe the **next native builds**, now beta.3.
-- `data/app-downloads.json` independently pins the last verified public **Full/Lite beta.2** releases and filenames. `scripts/app-downloads.cjs` validates this record; both packaging validators check the site's links against the **published** record, not the next build's filenames.
-- `data/android-signed-release.json` still describes the actual public **signed Android beta.2** release and its exact assets/fingerprint. It is not a private signing input.
-- **No site download URL is advanced merely because a version was bumped or an artifact built.** Existing release/tag/asset bytes and download links are retained. Public publication and any later link update are a separate reviewed step.
+- At the historical build-only phase, native configs were beta.3 while public download records remained beta.2. That separation prevented links to an unpublished candidate.
+- The later approved publication is now **fresh beta.3 from `5e7d39aad85386b918d95ac781f14df92033160f`**, not the `748c503` candidates described here. All three new Releases are public; the five user-facing installers also have a digest-pinned GHCR bundle. See [current evidence and hashes](app-packages.md).
+- `data/app-downloads.json` and `data/android-signed-release.json` now point to those verified public beta.3 assets; they remain independent of future native version bumps. Historical beta.1/beta.2 releases, original candidate terms and exact source provenance remain intact.
+- **No site download URL is advanced merely because a version was bumped or an artifact built.** Native/publication checks and explicit immutable publication must precede any pointer update.
 
 ## Automated build/verification flow
 

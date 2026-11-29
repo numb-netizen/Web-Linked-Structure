@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "repository": "numb-netizen/Web-Linked-Structure",
+  "version": "1.0.0-beta.3",
+  "sourceCommit": "5e7d39aad85386b918d95ac781f14df92033160f",
+  "workflowRun": "https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46251159854",
+  "reference": "ghcr.io/numb-netizen/web-linked-structure-apps:1.0.0-beta.3",
+  "digest": "sha256:16165c8b650c02ccc53494283358fdbc0f630dd7c35a3c5d4c0349bba122e289",
+  "immutableReference": "ghcr.io/numb-netizen/web-linked-structure-apps@sha256:16165c8b650c02ccc53494283358fdbc0f630dd7c35a3c5d4c0349bba122e289",
+  "packageUrl": "https://github.com/users/numb-netizen/packages/container/package/web-linked-structure-apps",
+  "downloadOnly": true,
+  "executableContainer": false,
+  "authenticatedDigestPinnedPullVerified": true,
+  "anonymousManifestAccessVerified": true,
+  "releases": {
+    "android": {
+      "id": 462252624,
+      "tag": "study-portal-v1.0.0-beta.3-android-signed",
+      "workflowRun": "https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250300144"
+    },
+    "full": {
+      "id": 462250865,
+      "tag": "study-portal-v1.0.0-beta.3",
+      "workflowRun": "https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250295423"
+    },
+    "lite": {
+      "id": 462250433,
+      "tag": "study-portal-lite-v1.0.0-beta.3",
+      "workflowRun": "https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250297680"
+    }
+  },
+  "installers": [
+    {
+      "kind": "android",
+      "file": "CHUGC-Study-Portal-1.0.0-beta.3-android-release.apk",
+      "bytes": 13269533,
+      "sha256": "fe33475b2e65a0eb554b14766c92a99011bde25374c824470cf8ee219c5ec87d",
+      "releaseId": 462252624
+    },
+    {
+      "kind": "full",
+      "file": "CHUGC-Study-Portal-1.0.0-beta.3-linux-x86_64.AppImage",
+      "bytes": 131426511,
+      "sha256": "4cf8c2ec2c3e44aa9883220466afc560e78eab4dce9995f9117254c9da476204",
+      "releaseId": 462250865
+    },
+    {
+      "kind": "full",
+      "file": "CHUGC-Study-Portal-1.0.0-beta.3-windows-x64-setup.exe",
+      "bytes": 115524698,
+      "sha256": "1aa18e889a5215fbff15be2976d2d16965b75cfd6ee3dcca368ee1f446144116",
+      "releaseId": 462250865
+    },
+    {
+      "kind": "lite",
+      "file": "CHUGC-Study-Portal-Lite-1.0.0-beta.3-linux.deb",
+      "bytes": 3851312,
+      "sha256": "437c6708ef8567b38fe65050ed39222a44df729fe3f478e82714a87ca5d0907d",
+      "releaseId": 462250433
+    },
+    {
+      "kind": "lite",
+      "file": "CHUGC-Study-Portal-Lite-1.0.0-beta.3-windows-x64.zip",
+      "bytes": 4463010,
+      "sha256": "68f43757d923dbc71a02d7654e9f665d95b11e1ddc18834917226bdfce2738fd",
+      "releaseId": 462250433
+    }
+  ],
+  "anonymousDigestPinnedPullVerified": true,
+  "anonymousVerificationRun": "https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46252429865",
+  "anonymousVerificationToolingSource": "eaf84de45bb233efbbbf68dcb39f14d8ec10b70a"
+}

@@ -15,7 +15,7 @@ test('primary signed Android has its own reviewed public provenance and never re
   assert.match(config.android.file, /-android-debug\.apk$/);
   assert.match(signedAndroid.file, /-android-release\.apk$/);
   assert.equal(signedAndroid.android.applicationId, 'bd.edu.chugc.studyportal');
-  assert.equal(signedAndroid.android.versionCode, 2);
+  assert.equal(signedAndroid.android.versionCode, 3);
   assert.equal(signedAndroid.android.minSdk, 23);
   const signer = read('scripts/android_signing.py');
   assert.ok(signer.includes('data/app-release.json'));
@@ -82,7 +82,10 @@ test('all current Android actions point to signed assets; old debug APK remains 
 });
 
 test('current public guides and signed notes agree on exact producing source/run/signer and the APK bytes', () => {
-  const notes = read('docs/android-signed-release-notes.md');
+  const notes = read('docs/android-signed-beta3-release-notes.md');
+  const historical = read('docs/android-signed-release-notes.md');
+  for (const token of ['1.0.0-beta.2', '6b62d78d10af2a75c6691d8272ef8e50619fc3e1', '45046015701',
+    '3423325779d6d0ae713f5495f3c0d8a9bc70039c6fd3171b38df2f10e5a094ec']) assert.ok(historical.includes(token), 'keep original beta.2 provenance: ' + token);
   const apk = signedAndroid.assets.find(a => a.file === signedAndroid.file);
   for (const token of [signedAndroid.tag, signedAndroid.file, signedAndroid.sourceCommit, signedAndroid.workflowRun, signedAndroid.android.certificateSha256, apk.sha256, apk.bytes.toLocaleString('en-US')]) assert.ok(notes.includes(token), token);
   for (const file of ['README.md', 'docs/android-signing.md', 'docs/application-releases.md', 'SECURITY.md']) {
