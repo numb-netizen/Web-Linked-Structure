@@ -73,14 +73,14 @@ gpg --list-secret-keys --keyid-format LONG --with-subkey-fingerprint
 
 ### ২. Public key ও signature তৈরি
 
-একটি আলাদা staging directory-তে যাচাইকৃত বর্তমান Linux Full AppImage ও Lite `.deb` রাখুন। এখানে দেওয়া beta.2 filenames কেবল বর্তমান package-এর উদাহরণ; পরের version-এ ঠিক সেই version-এর explicit filenames ব্যবহার করুন। Key-এর full public fingerprint নিজের terminal-এ `GPG_FINGERPRINT` environment variable-এ দিন।
+একটি আলাদা staging directory-তে যাচাইকৃত বর্তমান Linux Full AppImage ও Lite `.deb` রাখুন। এখানে দেওয়া beta.3 filenames কেবল বর্তমান package-এর উদাহরণ; পরের version-এ ঠিক সেই version-এর explicit filenames ব্যবহার করুন। Key-এর full public fingerprint নিজের terminal-এ `GPG_FINGERPRINT` environment variable-এ দিন।
 
 ```sh
 : "${GPG_FINGERPRINT:?Set your full public signing fingerprint locally}"
 gpg --armor --export "$GPG_FINGERPRINT" > CHUGC-RELEASE-KEY.asc
 sha256sum -- \
-  CHUGC-Study-Portal-1.0.0-beta.2-linux-x86_64.AppImage \
-  CHUGC-Study-Portal-Lite-1.0.0-beta.2-linux.deb > LINUX-SHA256SUMS.txt
+  CHUGC-Study-Portal-1.0.0-beta.3-linux-x86_64.AppImage \
+  CHUGC-Study-Portal-Lite-1.0.0-beta.3-linux.deb > LINUX-SHA256SUMS.txt
 gpg --armor --local-user "$GPG_FINGERPRINT" --detach-sign LINUX-SHA256SUMS.txt
 ```
 

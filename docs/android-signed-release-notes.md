@@ -1,5 +1,7 @@
 # CHUGC Study Portal 1.0.0-beta.2 — Android release-signed beta
 
+> **ঐতিহাসিক beta.2 নথি।** বর্তমান [signed beta.3 release notes](android-signed-beta3-release-notes.md) আলাদা। নিচের source/run/hash ও beta.2 release bytes অপরিবর্তিত; এটি আর প্রধান download নয়।
+
 Android-এর প্রধান download এখন **স্থায়ী maintainer key দিয়ে release-signed, non-debuggable APK**। এটি এখনো sideloaded beta—কলেজের আনুষ্ঠানিক app, Play Store publication/certification বা security audit নয়। Signing-এর পরও Play Protect/unknown-source/installation warning আসতে পারে; security বন্ধ করবেন না।
 
 ## ডাউনলোড ও যাচাই

@@ -1,8 +1,10 @@
 # CHUGC Study Portal Lite — ছোট system-library সংস্করণ
 
-**প্রধান Android-এর পৃথক signed release**: [`study-portal-v1.0.0-beta.2-android-signed`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2-android-signed)। এটি Lite বা Windows/Linux-কে sign করে না। [Windows Full/Lite ও Linux signing নির্দেশনা](desktop-signing.md); Lite-এর trusted signing এখনো integrate করা হয়নি।
+**প্রধান Android-এর পৃথক signed release**: [`study-portal-v1.0.0-beta.3-android-signed`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.3-android-signed)। এটি Lite বা Windows/Linux-কে sign করে না। [Windows Full/Lite ও Linux signing নির্দেশনা](desktop-signing.md); Lite-এর trusted signing এখনো integrate করা হয়নি।
 
-**পূর্ণ desktop apps/পুরোনো debug Android-এর পৃথক release**: [`study-portal-v1.0.0-beta.2`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.2)। আলাদা Lite release [`study-portal-lite-v1.0.0-beta.2`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.2), download page https://chugc.cc.cd/android-app.html#lite-download । দুই প্যাকেজের exact measured size ও SHA-256 release-এর `BUILD-INFO.json`/`SHA256SUMS.txt`-এ থাকে; একটি archive-ও 12 MiB-এর বেশি হলে publisher ব্যর্থ হয়। এই budget dependency install size নয়।
+**পূর্ণ desktop apps/পরীক্ষামূলক debug Android-এর পৃথক release**: [`study-portal-v1.0.0-beta.3`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-v1.0.0-beta.3)। আলাদা Lite release [`study-portal-lite-v1.0.0-beta.3`](https://github.com/numb-netizen/Web-Linked-Structure/releases/tag/study-portal-lite-v1.0.0-beta.3), download page https://chugc.cc.cd/android-app.html#lite-download । দুই প্যাকেজের exact measured size ও SHA-256 release-এর `BUILD-INFO.json`/`SHA256SUMS.txt`-এ থাকে; একটি archive-ও 12 MiB-এর বেশি হলে publisher ব্যর্থ হয়। এই budget dependency install size নয়।
+
+বর্তমান optional-contact build-এর exact source `5e7d39aad85386b918d95ac781f14df92033160f`; producing [Lite run 46250297680](https://github.com/numb-netizen/Web-Linked-Structure/actions/runs/46250297680) দুই actual package-এর first-launch/restart tests সফল করেছে। Windows ZIP **4,463,010 bytes**, Linux DEB **3,851,312 bytes**। [পাঁচ installer-এর hash/GHCR record](../data/app-packages.json), [download-only Packages guide](app-packages.md)। পুরোনো beta.1/beta.2 ও `748c503` candidate bytes/terms বদলায়নি।
 
 ## System components, সঙ্গে কী নেই
 
@@ -21,7 +23,7 @@ ZIP-এ নিজের ছোট executable, WebView2 **SDK adapter DLL/loader*
 
 ## নিরাপত্তা ও offline scope
 
-- Windows WebView2-এর virtual-host mapping `https://chugc.cc.cd/`-কে bundled `site/` folder-এ resolve করে; live homepage fetch নয়, admin/URL ACL/HTTP listener দরকার নেই। নিজের profile browser-এর cookies/progress শেয়ার করে না। নতুন পৃথক CHUGC feedback service এই exact origin গ্রহণ করে; Windows renderer শুধু exact submit URL-এর POST/OPTIONS network request ছাড়ে।
+- Windows WebView2-এর virtual-host mapping `https://chugc.cc.cd/`-কে bundled `site/` folder-এ resolve করে; live homepage fetch নয়, admin/URL ACL/HTTP listener দরকার নেই। নিজের profile browser-এর cookies/progress শেয়ার করে না। বর্তমান Google Apps Script form-এ optional নাম/ইমেইলসহ মোট ৫০০ অক্ষরের body budget থাকে। Windows renderer শুধু exact submit URL-এর fetch/XHR POST ও নির্দিষ্ট Google response route-এর GET ছাড়ে; সাধারণ remote resource নয়।
 - Linux শুধু public static assets `127.0.0.1:19829`-এ serve করে। Host allowlist, root-bound path resolution, no directory listing, no write API ও symlink-escape rejection আছে। Profile app-data folder-এ, site root-এর মধ্যে নয়। Port occupied হলে fail closed; অন্য process-এর পেজকে app হিসেবে load করে না। পুরোনো Lite-ও একই port নিলে একসঙ্গে চলবে না।
 - দুটোতেই default-deny permissions, unsafe URI rejection ও user-initiated external navigation সাধারণ browser-এ। Windows host objects/web messaging বন্ধ; Linux কোনো script-message/native bridge register করে না। System renderer sandbox চালু; app root হিসেবে চালানো বা sandbox-disable-এর নির্দেশনা নেই। Linux CI-তে disposable host-এর AppArmor user-namespace restriction সরানো হয় যাতে প্রকৃত browser sandbox চলতে পারে; app-এ এই host command নেই।
 - বাংলা fonts, public reading pages, তিন routine, ১৩০-question MCQ/worksheet ও tracker offline। Feedback, ভিডিও, WhatsApp ও external portal online। Portal password কোথাও নেওয়া/সংরক্ষণ করা হয় না। Native test-এ Windows renderer external resource deny করে; Linux dead proxy দিয়ে non-loopback network unavailable করে।
@@ -45,8 +47,8 @@ node scripts/lite-release.cjs --check
 node --test tests/*.test.cjs
 python3 -m unittest discover -s tests -p 'desktop_lite*.py' -v
 desktop-lite/linux/build-deb.sh
-node scripts/lite-release.cjs --verify-linux desktop-lite/dist/CHUGC-Study-Portal-Lite-1.0.0-beta.2-linux.deb
-sudo apt install ./desktop-lite/dist/CHUGC-Study-Portal-Lite-1.0.0-beta.2-linux.deb
+node scripts/lite-release.cjs --verify-linux desktop-lite/dist/CHUGC-Study-Portal-Lite-1.0.0-beta.3-linux.deb
+sudo apt install ./desktop-lite/dist/CHUGC-Study-Portal-Lite-1.0.0-beta.3-linux.deb
 chugc-study-portal-lite
 ```
 
@@ -56,7 +58,7 @@ chugc-study-portal-lite
 
 `data/lite-release.json` নাম/version/architecture/filename-এর একমাত্র release contract; full-app contract আলাদা। `scripts/lite-release.cjs` দুই actual archive-এর metadata, bundled source/fonts, no-runtime rules, native verification hashes এবং exact source/run মেলায়। প্রত্যেক archive-এ tested snapshot একই থাকতে হবে। `TEST-RESULTS.json`-এ actual engine version ও প্রথম launch/restart tests থাকে; private profile/credentials/logs public asset নয়।
 
-1. বর্তমান working branch push করে **Build lightweight desktop apps** ও website/native/browser checks green করুন।
-2. সেই exact branch/SHA-এ workflow dispatch `prepare_release=true` দিন। এটি দুই package পুনরায় test করে **draft prerelease** প্রস্তুত করে—automatic public publish নয়। Artifact reuse করে অন্য source-এর package publish করার shortcut নেই। পুরোনো unsafe `desktop-lite-publish.yml` সরানো হয়েছে।
+1. বর্তমান working branch-এর website checks green করে reviewed source `main`-এ merge করুন। Heavy native push checks শুধু main/app-owned paths-এ চলে; PR-এ দ্বৈত native build নয়।
+2. সেই exact reviewed main/SHA-এ workflow dispatch `prepare_release=true` দিন। এটি দুই package পুনরায় test করে **draft prerelease** প্রস্তুত করে—automatic public publish নয়। Artifact reuse করে অন্য source-এর package publish করার shortcut নেই। পুরোনো unsafe `desktop-lite-publish.yml` সরানো হয়েছে।
 3. Draft-এর source SHA/run, ঠিক দুই package + `SHA256SUMS.txt`, `BUILD-INFO.json`, `TEST-RESULTS.json`, `START-HERE.txt` review করুন। Tag/release আগে থাকলে publisher ব্যর্থ হবে; assets কখনো clobber নয়। Rebuild-এ নতুন version দিন।
-4. সব relevant checks সফল হলে explicit Lite tag দিয়ে draft public করুন; PR merge/deployment-এর পর live download URLs verify করুন। আগের Full/Lite beta.1 releases অপরিবর্তিত থাকবে; বর্তমান Full beta.2-ও আলাদা contract/run-এ তৈরি হয়। Release metadata-র byte sizes dependency downloads অন্তর্ভুক্ত করে না।
+4. সব relevant checks সফল হলে explicit Lite tag দিয়ে draft public করুন; PR merge/deployment-এর পর live download URLs verify করুন। আগের Full/Lite beta.1/beta.2 releases অপরিবর্তিত থাকবে; বর্তমান Full beta.3-ও আলাদা contract/run-এ তৈরি হয়েছে। Release metadata-র byte sizes dependency downloads অন্তর্ভুক্ত করে না।

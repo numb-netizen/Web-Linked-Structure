@@ -3,6 +3,7 @@ const {chromium} = require('playwright-core');
 const {endpoint, contentType} = require('../scripts/check-feedback-service.cjs');
 const {publishedFull, signedAndroid, androidDownloadUrl, androidReleaseUrl} = require('../scripts/app-release.cjs');
 const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl('full', file);
+const appPackages = require('../data/app-packages.json');
 
 (async () => {
   const browser = await chromium.launch({headless: true, executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox']});
@@ -216,9 +217,14 @@ const downloadUrl = file => require('../scripts/app-downloads.cjs').downloadUrl(
         await page.locator('#android-archive summary').click();
         assert.equal(await page.locator('.android-debug-download').isVisible(),true,'archive remains accessible without JavaScript');
         assert.equal(await page.locator('.android-debug-download').getAttribute('href'),downloadUrl(publishedFull.files.android));
-        await page.locator('.android-fingerprint summary').click();
-        assert.equal(await page.locator('.android-fingerprint code').textContent(),signedAndroid.android.certificateSha256);
-        assert.equal(await page.locator('.android-fingerprint code').isVisible(),true);
+        await page.locator('#android-signed-release .android-fingerprint summary').click();
+        assert.equal(await page.locator('#android-signed-release .android-fingerprint code').textContent(),signedAndroid.android.certificateSha256);
+        assert.equal(await page.locator('#android-signed-release .android-fingerprint code').isVisible(),true);
+        assert.equal(await page.locator('.app-packages-link').isVisible(),true);
+        await page.locator('#github-packages summary').click();
+        assert.equal(await page.locator('#github-packages code').first().textContent(),'docker run');
+        assert.equal(await page.locator('#github-packages .android-fingerprint code').first().textContent(),'oras pull '+appPackages.immutableReference);
+        assert.equal(await page.locator('#github-packages .android-fingerprint code').first().isVisible(),true);
         await page.evaluate(()=>document.fonts.ready);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true,`signed/desktop downloads and expanded signer/archive fit ${width}px, JS ${javaScriptEnabled}`);
         assert.equal(await page.locator('a[href*="numb-netizen/Temp/releases"]').count(),0);

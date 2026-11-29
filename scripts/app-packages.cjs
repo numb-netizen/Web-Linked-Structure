@@ -212,15 +212,18 @@ async function stage(directory, expected) {
   console.log(`Verified current-source native releases and staged five installers: ${info.reference}`);
   return info;
 }
+function bundleFiles() {
+  const binaryFiles=[names('android')[0],...names('full').filter(file=>/\.(exe|AppImage)$/.test(file)),...names('lite').filter(file=>/\.(zip|deb)$/.test(file))];
+  return [...binaryFiles,'ANDROID-VERIFICATION.txt','ANDROID-SIGNING-CERT.der','ANDROID-BUILD-INFO.json','FULL-BUILD-INFO.json',
+    'LITE-BUILD-INFO.json','LITE-TEST-RESULTS.json','LITE-START-HERE.txt',...packageNotices.map(item=>item.file),'README.txt'];
+}
 async function verifyBundle(directory) {
   const info=readJson(path.join(directory,'PACKAGE-INFO.json'));
   assert.equal(info.schemaVersion,1); assert.equal(info.repository,repository); assert.equal(info.version,config.version);
   assert.match(info.sourceCommit,/^[a-f0-9]{40}$/); assert.equal(info.reference,`${registry}:${config.version}`);
   assert.equal(info.artifactType,artifactType); assert.equal(info.downloadOnly,true); assert.equal(info.executableContainer,false);
   assert.equal(info.androidCertificateSha256,signed.android.certificateSha256);
-  const binaryFiles=[names('android')[0],...names('full').filter(file=>/\.(exe|AppImage)$/.test(file)),...names('lite').filter(file=>/\.(zip|deb)$/.test(file))];
-  const expected=[...binaryFiles,'ANDROID-VERIFICATION.txt','ANDROID-SIGNING-CERT.der','ANDROID-BUILD-INFO.json','FULL-BUILD-INFO.json',
-    'LITE-BUILD-INFO.json','LITE-TEST-RESULTS.json','LITE-START-HERE.txt',...packageNotices.map(item=>item.file),'README.txt'];
+  const expected=bundleFiles();
   assert.deepEqual(info.files.map(item=>item.file).sort(),expected.sort(),'Bundle has an exact public allowlist, not arbitrary files.');
   assert.deepEqual(fs.readdirSync(directory).sort(),[...expected,'PACKAGE-INFO.json','SHA256SUMS.txt'].sort());
   const assets=[];
@@ -248,6 +251,89 @@ function validateManifest(manifest,assets) {
     assert.equal(layer.digest,asset.digest); assert.equal(layer.size,asset.size);
   }
 }
+// Public byte verification is independent of authenticated staging/publication.
+// The child gets an empty registry config, an isolated HOME and no workflow token.
+async function anonymousReadback(immutable, directory, expectedAssets, env=process.env, run=spawnSync) {
+  assert.match(immutable,new RegExp('^'+registry.replaceAll('.','\\.')+'@sha256:[a-f0-9]{64}$'));
+  fs.mkdirSync(directory,{mode:0o700});
+  const anonymousConfig=path.join(directory,'config.json'), manifestFile=path.join(directory,'manifest.json');
+  fs.writeFileSync(anonymousConfig,'{"auths":{}}\n',{mode:0o600});
+  const childEnv={PATH:env.PATH,HOME:directory,DOCKER_CONFIG:directory,TMPDIR:directory,LANG:'C.UTF-8'};
+  const options={encoding:'utf8',maxBuffer:32*1024**2,timeout:180000,env:childEnv};
+  const flags=['--registry-config',anonymousConfig];
+  const result={anonymousManifestAccessVerified:false,anonymousDigestPinnedPullVerified:false,anonymousPullVerified:false};
+  const fetched=run('oras',['manifest','fetch',...flags,immutable,'--output',manifestFile],options);
+  if (fetched.status!==0) return {result};
+  assert.equal('sha256:'+await digest(manifestFile),immutable.split('@')[1],'Anonymous manifest must match the pinned registry digest.');
+  const manifest=readJson(manifestFile);
+  assert.equal(manifest.schemaVersion,2); assert.equal(manifest.artifactType,artifactType);
+  assert.equal(manifest.mediaType,'application/vnd.oci.image.manifest.v1+json');
+  assert.deepEqual(manifest.layers.map(layer=>layer.annotations?.['org.opencontainers.image.title']).sort(),
+    [...bundleFiles(),'PACKAGE-INFO.json','SHA256SUMS.txt'].sort(),'Reject unsafe/unexpected names before extracting any registry blob.');
+  if (expectedAssets) validateManifest(manifest,expectedAssets);
+  result.anonymousManifestAccessVerified=true;
+  const pulled=path.join(directory,'files');
+  const downloaded=run('oras',['pull',...flags,immutable,'--output',pulled],options);
+  if (downloaded.status!==0) return {result};
+  const bundle=await verifyBundle(pulled);
+  validateManifest(manifest,bundle.assets);
+  if (expectedAssets) assert.deepEqual(bundle.assets,expectedAssets,'Anonymous blobs must match the verified Release bytes.');
+  result.anonymousDigestPinnedPullVerified=true;
+  result.anonymousPullVerified=true; // Unlike the original manifest-only flag, this now requires actual installer bytes.
+  result.installerHashes=bundle.assets.filter(asset=>/\.(apk|exe|AppImage|zip|deb)$/.test(asset.name))
+    .map(asset=>({file:asset.name,bytes:asset.size,sha256:asset.digest.slice(7)}));
+  assert.equal(result.installerHashes.length,5);
+  return {result,info:bundle.info};
+}
+function publicVerificationContext(env) {
+  assert.equal(env.GITHUB_ACTIONS,'true'); assert.equal(env.GITHUB_REPOSITORY,repository);
+  assert.equal(env.GITHUB_EVENT_NAME,'workflow_dispatch'); assert.match(env.GITHUB_REF || '',/^refs\/heads\/.+$/);
+  assert.equal(env.GITHUB_WORKFLOW_REF,`${repository}/.github/workflows/app-packages.yml@${env.GITHUB_REF}`);
+  assert.equal(operationMode(env),'verify_existing','The branch-capable public check never publishes.');
+}
+function validatePublicationRecord(record, expected) {
+  assert.equal(record.schemaVersion,1); assert.equal(record.repository,repository);
+  assert.equal(record.version,expected.version); assert.equal(record.sourceCommit,expected.sourceCommit);
+  assert.equal(record.reference,`${registry}:${expected.version}`); assert.match(record.digest,/^sha256:[a-f0-9]{64}$/);
+  assert.equal(record.immutableReference,`${registry}@${record.digest}`);
+  assert.equal(record.downloadOnly,true); assert.equal(record.executableContainer,false);
+  assert.deepEqual(Object.keys(record.releases).sort(),[...kinds].sort());
+  for (const kind of kinds) {
+    const release=record.releases[kind];
+    assert.ok(Number.isSafeInteger(release.id) && release.id>0);
+    assert.equal(release.tag,tagFor(kind,expected.version));
+    assert.equal(release.workflowRun,`https://github.com/${repository}/actions/runs/${expected.runs[kind]}`);
+  }
+  const installerNames=bundleFiles().filter(file=>/\.(apk|exe|AppImage|zip|deb)$/.test(file));
+  assert.deepEqual(record.installers.map(item=>item.file).sort(),installerNames.sort());
+  for (const item of record.installers) {
+    assert.ok(kinds.includes(item.kind)); assert.equal(item.releaseId,record.releases[item.kind].id);
+    assert.ok(names(item.kind).includes(item.file)); assert.match(item.sha256,/^[a-f0-9]{64}$/);
+    assert.ok(Number.isSafeInteger(item.bytes) && item.bytes>0 && item.bytes<2*1024**3);
+  }
+}
+async function verifyPublishedPackage(directory, env=process.env) {
+  publicVerificationContext(env);
+  const expected=inputs(env),record=readJson(path.join(root,'data/app-packages.json'));
+  validatePublicationRecord(record,expected);
+  const anonymous=await anonymousReadback(record.immutableReference,directory,null,env);
+  if (anonymous.info) {
+    assert.equal(anonymous.info.sourceCommit,record.sourceCommit);
+    for (const kind of kinds) {
+      const actual=anonymous.info.releases[kind],original=record.releases[kind];
+      assert.equal(actual.releaseId,original.id); assert.equal(actual.tag,original.tag); assert.equal(actual.workflowRun,original.workflowRun);
+    }
+    const byName=rows=>rows.map(item=>({file:item.file,bytes:item.bytes,sha256:item.sha256})).sort((a,b)=>a.file.localeCompare(b.file));
+    assert.deepEqual(byName(anonymous.result.installerHashes),byName(record.installers),'Anonymous installer bytes must match the reviewed publication record.');
+  }
+  const result={schemaVersion:1,reference:record.reference,digest:record.digest,immutableReference:record.immutableReference,
+    sourceCommit:record.sourceCommit,version:record.version,installers:5,downloadOnly:true,uploaded:false,
+    ...anonymous.result};
+  fs.writeFileSync(path.join(env.RUNNER_TEMP,'app-packages-public-download.json'),JSON.stringify(result,null,2)+'\n');
+  console.log('::notice title=Anonymous app packages result::'+JSON.stringify(result));
+  assert.equal(result.anonymousDigestPinnedPullVerified,true,'Anonymous actual-file download is NOT verified. Do not claim public installer access.');
+  return result;
+}
 async function publish(directory, env=process.env) {
   manualContext(env);
   operationMode(env);
@@ -274,29 +360,28 @@ async function publish(directory, env=process.env) {
   command('oras',orasArgs('pull',[immutable,'--output',pulled]));
   const pulledBundle=await verifyBundle(pulled);
   assert.deepEqual(pulledBundle.assets,assets,'A digest-pinned pull must restore identical bytes.');
-  const anonymousConfig=path.join(env.RUNNER_TEMP,'oras-anonymous.json');
-  fs.writeFileSync(anonymousConfig,'{"auths":{}}\n',{mode:0o600});
-  const anonymous=spawnSync('oras',['manifest','fetch','--registry-config',anonymousConfig,immutable],{encoding:'utf8'});
-  let anonymousPullVerified=false;
-  if (anonymous.status===0) { validateManifest(JSON.parse(anonymous.stdout),assets); anonymousPullVerified=true; }
+  const {result:anonymous}=await anonymousReadback(immutable,path.join(env.RUNNER_TEMP,'ghcr-anonymous-pull'),assets,env);
   const result={schemaVersion:1,reference:info.reference,digest:registryDigest,immutableReference:immutable,
     sourceCommit:info.sourceCommit,version:info.version,installers:5,downloadOnly:true,
-    uploaded:env.PACKAGE_MODE==='publish',authenticatedDigestPinnedPullVerified:true,anonymousPullVerified,
+    uploaded:env.PACKAGE_MODE==='publish',authenticatedDigestPinnedPullVerified:true,...anonymous,
     packageUrl:'https://github.com/users/numb-netizen/packages/container/package/web-linked-structure-apps',
     settingsUrl:'https://github.com/users/numb-netizen/packages/container/web-linked-structure-apps/settings'};
   const output=path.join(env.RUNNER_TEMP,'app-packages-result.json');
   fs.writeFileSync(output,JSON.stringify(result,null,2)+'\n'); console.log(JSON.stringify(result,null,2));
   console.log('::notice title=App packages result::'+JSON.stringify(result).replaceAll('%','%25'));
   if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY,
-    `## Download-only installer package\n\n- Reference: \`${info.reference}\`\n- Digest: \`${registryDigest}\`\n- Five installers, signed Android + unsigned Windows Full/Lite + Linux Full/Lite.\n- Authenticated digest-pinned pull and every file hash verified.\n- Anonymous access: **${anonymousPullVerified?'verified':'NOT verified — package owner must review visibility in settings'}**.\n- [Package](${result.packageUrl}) · [Visibility settings](${result.settingsUrl})\n\nNo historical release/tag/asset was changed. No latest tag or runnable image was created.\n`);
-  if (!anonymousPullVerified) console.log('::warning::GHCR upload verified, but anonymous access is not verified. New personal packages default to private; owner visibility action may be required.');
+    `## Download-only installer package\n\n- Reference: \`${info.reference}\`\n- Digest: \`${registryDigest}\`\n- Five installers, signed Android + unsigned Windows Full/Lite + Linux Full/Lite.\n- Authenticated digest-pinned pull and every file hash verified.\n- Anonymous manifest: **${anonymous.anonymousManifestAccessVerified?'verified':'NOT verified'}**.\n- Anonymous actual-file pull and rehash: **${anonymous.anonymousDigestPinnedPullVerified?'verified':'NOT verified — review package visibility and blob access'}**.\n- [Package](${result.packageUrl}) · [Visibility settings](${result.settingsUrl})\n\nNo historical release/tag/asset was changed. No latest tag or runnable image was created.\n`);
+  if (!anonymous.anonymousDigestPinnedPullVerified) console.log('::warning::GHCR upload verified, but anonymous actual-file download is not verified. Owner visibility/network review may be required.');
   return result;
 }
-module.exports={inputs,manualContext,operationMode,names,tagFor,validateRun,validateRelease,verifyFiles,validateBuild,verifyBundle,absentTag,validateManifest,registry,artifactType};
+module.exports={inputs,manualContext,operationMode,names,tagFor,validateRun,validateRelease,verifyFiles,validateBuild,verifyBundle,
+  absentTag,validateManifest,anonymousReadback,publicVerificationContext,validatePublicationRecord,registry,artifactType};
 if (require.main===module) (async()=>{
-  const [operation,directory]=process.argv.slice(2); manualContext(process.env);
+  const [operation,directory]=process.argv.slice(2);
   assert.ok(directory && path.resolve(directory)!==root);
+  if (operation==='verify-public') return verifyPublishedPackage(path.resolve(directory));
+  manualContext(process.env);
   if (operation==='stage') await stage(path.resolve(directory),inputs(process.env));
   else if (operation==='publish') await publish(path.resolve(directory));
-  else throw Error('Usage: app-packages.cjs stage NEW_DIRECTORY | publish BUNDLE_DIRECTORY');
+  else throw Error('Usage: app-packages.cjs stage NEW_DIRECTORY | publish BUNDLE_DIRECTORY | verify-public NEW_DIRECTORY');
 })().catch(error=>{console.error(error.message);process.exitCode=1;});

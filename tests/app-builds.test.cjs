@@ -10,23 +10,30 @@ const signed=require('../data/android-signed-release.json');
 const read=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 function job(workflow,name){return workflow.split(`\n  ${name}:\n`)[1].split(/\n  [a-z][a-z-]+:\n/)[0];}
 
-test('new beta.3 builds do not advance any public beta.2 download or primary signed Android record',()=>{
+test('published beta.3 pointers identify the verified new source, not historical same-version candidates; archives remain reachable',()=>{
   assert.equal(downloads.checkPublishedDownloads(),downloads.published);
   assert.equal(full.config.version,'1.0.0-beta.3');assert.equal(full.config.android.versionCode,3);
   assert.equal(lite.config.version,full.config.version);
-  assert.equal(signed.version,'1.0.0-beta.2');assert.equal(signed.android.versionCode,2);
-  const html=read('site/android-app.html');
+  assert.equal(signed.version,'1.0.0-beta.3');assert.equal(signed.android.versionCode,3);
+  const record=require('../data/app-packages.json'),html=read('site/android-app.html');
+  assert.equal(record.sourceCommit,'5e7d39aad85386b918d95ac781f14df92033160f');
+  assert.notEqual(record.sourceCommit,'748c5037fbdaa6e5a6576a9baf5bf774c1e9733c');
+  assert.equal(record.sourceCommit,signed.sourceCommit);assert.equal(record.releases.android.id,signed.releaseId);
   for(const kind of ['full','lite']){
-    const publication=downloads.published[kind];assert.equal(publication.version,'1.0.0-beta.2');
+    const publication=downloads.published[kind];assert.equal(publication.version,record.version);
+    assert.equal(publication.sourceCommit,record.sourceCommit);assert.equal(publication.releaseId,record.releases[kind].id);
     for(const file of Object.values(publication.files))assert.ok(html.includes(downloads.downloadUrl(kind,file)));
+    const future=structuredClone(downloads.published);future[kind].version='1.0.0-beta.999';
+    assert.throws(()=>downloads.checkPublishedDownloads(future),'a future version bump alone cannot advance the public record');
   }
-  assert.doesNotMatch(html,/releases\/(?:download|tag)\/[^"\s]*beta\.3/,'never advertise an unbuilt/unpublished version');
+  for(const tag of ['study-portal-v1.0.0-beta.1','study-portal-lite-v1.0.0-beta.1','study-portal-v1.0.0-beta.2',
+    'study-portal-lite-v1.0.0-beta.2','study-portal-v1.0.0-beta.2-android-signed'])assert.ok(html.includes('/releases/tag/'+tag));
   assert.equal(full.checkConfiguration(),full.config);assert.equal(lite.checkConfiguration(),lite.config);
 });
 
 test('published download records fail closed on wrong host/repository, tag, source, identity or future filenames',()=>{
   for(const change of [r=>r.schemaVersion=2,r=>r.repository='someone/else',r=>r.full.tag+='-other',r=>r.lite.sourceCommit='main',
-    r=>r.full.releaseId=0,r=>r.full.files.android=full.config.android.file,r=>r.lite.files.windows='https://example.org/app.zip',r=>r.full.files.secret='private.keystore']){
+    r=>r.full.releaseId=0,r=>r.full.files.android=full.config.android.file.replace('-android-debug.apk','-android-release.apk'),r=>r.lite.files.windows='https://example.org/app.zip',r=>r.full.files.secret='private.keystore']){
     const record=structuredClone(downloads.published);change(record);assert.throws(()=>downloads.checkPublishedDownloads(record));
   }
 });
