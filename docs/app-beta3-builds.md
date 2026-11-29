@@ -1,5 +1,12 @@
 # Updated Android, Windows and Linux builds — beta.3 candidates
 
+> **Historical build-only phase.** The later maintainer request authorizes fresh
+> current-source apps on Releases and GHCR; see [the publication guide](app-packages.md).
+> The `748c503` candidates below are not the current optional-contact build and
+> must not be republished/relabelled as the new updated apps. Their original
+> source, terms and bytes remain preserved. The original scope below records that
+> completed earlier phase, not a prohibition on the later approved publication.
+
 The requested update is **build and test all existing platforms**, not a new public release. Version **1.0.0-beta.3** (Android versionCode **3**) packages the current site's college archive/gallery and dated Board references, ICT topic quiz, speech page and native-safe clean-URL logic. Web directory aliases remain Pages-only; native bundles keep the exact flat source pages and local fonts/study tools. Videos/external portals/feedback still need internet.
 
 ## Licensing boundary

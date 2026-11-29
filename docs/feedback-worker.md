@@ -130,5 +130,23 @@ gates remain in place.
    metadata again to confirm the separate Temp function remains. Never query or
    mutate feedback records to test this retirement.
 5. Record completed deployment/function-retirement evidence in the change PR.
-   No production feedback is submitted by tests. Mock/static/native-offline
+   No production feedback is submitted by regression tests. Mock/static/native-offline
    success is **not** independent live CORS or actual recipient-delivery proof.
+
+## Separate, explicitly consented live check
+
+The maintainer has separately authorized one uniquely marked anonymous production
+form submission and an exact-marker Gmail delivery search. This does not turn
+regression/native/release gates into production probes. The new manual-main
+`live-feedback-check.yml` defaults to **DO_NOT_SEND** and requires the explicit
+`SEND_ONE_TEST` confirmation plus a unique `WLS-LIVE-`/16-hex marker. It uses the
+unchanged production form and standard CORS; it forwards at most one exact
+plain-text five-field POST, leaves contact blank, rejects reruns and never
+retries automatically. It has no mailbox credentials or feedback queue access.
+
+A readable browser acknowledgement is recorded independently of received mail.
+Only a Gmail message containing the same exact marker can verify recipient
+delivery; inspect no unrelated mail and do not send direct mail as a substitute.
+Do not publish recipient addresses, arbitrary response bodies or Google redirect
+tokens. An uncertain/lost acknowledgement can still have delivered. See
+[the manual test and publication guide](app-packages.md#one-explicitly-consented-feedback-delivery-check).
