@@ -10,9 +10,11 @@ const {chromium}=require('playwright-core');
 const {ids,copyForPreview,verifyWeb}=require('../scripts/web-routes.cjs');
 const {SITE_ORIGIN,publicPath}=require('../scripts/site-config.cjs');
 const {data:archive,archiveUrl}=require('../scripts/college-archive.cjs');
+const {data:academic}=require('../scripts/academic-public-sources.cjs');
+const textbookUrls=academic.textbooks.map(book=>book.viewerUrl);
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'chugc-clean-browser-'));
 const output=path.join(temp,'website');
-const screenshots=path.resolve(__dirname,'../.cache/clean-url-update/screenshots');
+const screenshots=path.resolve(__dirname,'../.cache/public-info-refresh/screenshots');
 const fixture=fs.readFileSync(path.resolve(__dirname,'../site/assets/college-campus.webp'));
 const archiveUrls=archive.gallery.filter(p=>p.kind==='archive-remote').map(p=>archiveUrl(p,true));
 let audits=0,localBase;
@@ -48,9 +50,9 @@ async function closeContext(context){
   await context.unrouteAll({behavior:'wait'});
   await context.close();
 }
-async function setup(browser,{javaScriptEnabled=true,width=320,origin=SITE_ORIGIN,ua,missingScript=false,blockedStorage=false,webView2=false}={}){
+async function setup(browser,{javaScriptEnabled=true,width=320,origin=SITE_ORIGIN,ua,missingScript=false,blockedStorage=false,webView2=false,sourceFixtures=false}={}){
   const context=await browser.newContext({javaScriptEnabled,viewport:{width,height:1000},reducedMotion:'reduce',...(ua?{userAgent:ua}:{})});
-  const unknown=[],failures=[],media=[],externalImages=[],errors=[];
+  const unknown=[],failures=[],media=[],externalImages=[],sourceTabs=[],errors=[];
   await context.route('**/*',async route=>{
     const request=route.request(),url=new URL(request.url());
     if(!['GET','HEAD'].includes(request.method())){unknown.push(request.method()+' '+url.href);return route.abort();}
@@ -64,6 +66,9 @@ async function setup(browser,{javaScriptEnabled=true,width=320,origin=SITE_ORIGI
     if(archiveUrls.includes(url.href)&&request.resourceType()==='image'){
       externalImages.push(url.href);return route.fulfill({status:200,contentType:'image/webp',body:fixture});
     }
+    if(sourceFixtures&&textbookUrls.includes(url.href)&&request.isNavigationRequest()){
+      sourceTabs.push(url.href);return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Textbook source fixture</title><p>Exact external reading link test only; no book downloaded.</p>'});
+    }
     unknown.push(url.href);return route.abort();
   });
   if(webView2)await context.addInitScript(()=>{
@@ -72,7 +77,7 @@ async function setup(browser,{javaScriptEnabled=true,width=320,origin=SITE_ORIGI
   });
   if(blockedStorage)await context.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('storage blocked');}}));
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
-  return{context,page,unknown,failures,media,externalImages,errors};
+  return{context,page,unknown,failures,media,externalImages,sourceTabs,errors};
 }
 async function cleanPage(page,id,query='?entry=direct',hash='#main-content'){
   const target=SITE_ORIGIN+publicPath(id+'.html')+query+hash;
@@ -82,7 +87,8 @@ async function cleanPage(page,id,query='?entry=direct',hash='#main-content'){
   assert.equal(await page.locator('base').count(),0,'fragments/History must not be reinterpreted by a base element');
   assert.equal(await fits(page),true,id+' has no page overflow');
 }
-function quiet(result){
+function quiet(result,expectedSources=[]){
+  assert.deepEqual(result.sourceTabs,expectedSources,'only deliberately opened exact source links use local fixtures');
   assert.deepEqual(result.errors,[],'no page script errors');assert.deepEqual(result.unknown,[],'no external account/board/feedback requests');
   assert.deepEqual(result.failures,[],'all requested pages/styles/scripts/fonts/icons/images exist');
   assert.deepEqual(result.media,[],'no automatic speech media request');
@@ -94,7 +100,8 @@ function quiet(result){
     await new Promise(resolve=>server.listen(0,'0.0.0.0',resolve));localBase='http://127.0.0.1:'+server.address().port;
     browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});
     for(const javaScriptEnabled of [false,true]){
-      const result=await setup(browser,{javaScriptEnabled}),{context,page}=result;
+      const result=await setup(browser,{javaScriptEnabled,sourceFixtures:true}),{context,page}=result;
+      const expectedSources=[];
       for(const id of ids.filter(id=>id!=='index')){
         await cleanPage(page,id);
         const response=await page.reload({waitUntil:'load'});assert.equal(response.status(),200,id+' direct refresh');
@@ -106,6 +113,31 @@ function quiet(result){
         assert.deepEqual(stale,[],id+' has static clean web navigation even with scripts disabled');
       }
       assert.deepEqual(result.externalImages,[],'merely visiting/refreshing all directories never loads archival media');
+      assert.deepEqual(result.sourceTabs,[],'catalogue links never request a textbook automatically');
+      await cleanPage(page,'college-info','','#academic-sources');
+      assert.equal(await page.locator('#academic-sources a[href^="https://drive.google.com/"]').count(),5);
+      assert.match(await page.locator('#academic-sources').textContent(),/বইয়ের লিংক পাওয়া মানে পূর্ণ সিলেবাস যাচাই নয়/);
+      for(const [subject,count] of [['bangla',2],['english',1],['ict',2]]){
+        await page.locator(`#academic-sources a[href="/${subject}/#official-textbooks"]`).first().click();
+        await page.waitForURL(SITE_ORIGIN+`/${subject}/#official-textbooks`,{waitUntil:'load'});
+        assert.equal(await page.locator('#official-textbooks a[href^="https://drive.google.com/"]').count(),count);
+        assert.equal(await page.locator('#official-textbooks time').getAttribute('datetime'),academic.reviewDate);
+        assert.match(await page.locator('#official-textbooks').textContent(),/পূর্ণ সিলেবাসের স্বীকৃতি দেয় না/);
+        const bookUrl=academic.textbooks.find(book=>book.subjectPage===subject).viewerUrl;
+        const popupPromise=context.waitForEvent('page');
+        await page.locator('#official-textbooks a[href^="https://drive.google.com/"]').first().focus();await page.keyboard.press('Enter');
+        const popup=await popupPromise;await popup.waitForURL(bookUrl,{waitUntil:'load'});
+        assert.equal(await popup.title(),'Textbook source fixture');assert.equal(await popup.evaluate(()=>window.opener),null);
+        await popup.close();expectedSources.push(bookUrl);assert.deepEqual(result.sourceTabs,expectedSources);
+        await page.locator('#official-textbooks a[href="/college-info/#academic-sources"]').click();
+        await page.waitForURL(SITE_ORIGIN+'/college-info/#academic-sources',{waitUntil:'load'});
+      }
+      for(const id of ['college-routine','hsc-2027-routine']){
+        await cleanPage(page,id,'','#routine-source-status');
+        assert.match(await page.locator('#routine-source-status').textContent(),/নিশ্চিত করা যায়নি/);
+        await page.locator('#routine-source-status a[href="/college-info/#academic-sources"]').click();
+        await page.waitForURL(SITE_ORIGIN+'/college-info/#academic-sources',{waitUntil:'load'});
+      }
       if(!javaScriptEnabled){
         await cleanPage(page,'teachers','?keep=1','#board-teacher-evidence');
         await page.locator('#board-teacher-evidence a[href="#teacher-history-one"]').click();
@@ -176,15 +208,17 @@ function quiet(result){
         assert.equal(await page.evaluate(()=>localStorage.getItem('hsc2027:ict:1')),'1');
         assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated:clean-test')),'keep');
       }
-      await closeContext(context);quiet(result);
-      console.log(`PASS all 33 clean directories: direct HTTP, refresh, static clean links, assets and ${javaScriptEnabled?'legacy redirects/progress/tabs/quiz/report/gallery':'genuine no-JS fragments/tables and old-link fallback'}`);
+      await closeContext(context);quiet(result,expectedSources);
+      console.log(`PASS all 33 clean directories: direct HTTP, refresh, static clean links, academic links/isolated local source fixtures/routine caveats, assets and ${javaScriptEnabled?'legacy redirects/progress/tabs/quiz/report/gallery':'genuine no-JS fragments/tables and old-link fallback'}`);
     }
     for(const width of [320,1440])for(const theme of ['light','dark']){
       const result=await setup(browser,{width}),{context,page}=result;
       await context.addInitScript(theme=>localStorage.setItem('site:theme',theme),theme);
-      for(const [id,fragment] of [['college-info','board-updates'],['teachers','board-teacher-evidence']]){
-        await cleanPage(page,id,'','#'+fragment);await audit(page,`${id} clean URL ${width}px ${theme}`);
-        await page.locator('#'+fragment).screenshot({path:path.join(screenshots,`${id}-${width}-${theme}.png`)});
+      for(const [id,fragment] of [['college-info','academic-sources'],['college-info','board-updates'],['teachers','board-teacher-evidence'],['bangla','official-textbooks'],['english','official-textbooks'],['ict','official-textbooks'],['college-routine','routine-source-status'],['hsc-2027-routine','routine-source-status']]){
+        // Two sections share college-info. A distinct query forces a real HTTP
+        // document request; a fragment-only jump legitimately has no response.
+        await cleanPage(page,id,'?audit='+fragment,'#'+fragment);await audit(page,`${id} ${fragment} clean URL ${width}px ${theme}`);
+        await page.locator('#'+fragment).screenshot({path:path.join(screenshots,`${id}-${fragment}-${width}-${theme}.png`)});
         await page.addStyleTag({content:'*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}'});
         assert.equal(await fits(page),true,'new source sections also reflow with enlarged text spacing');
       }

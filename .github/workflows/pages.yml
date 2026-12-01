@@ -47,6 +47,7 @@ jobs:
       - name: Check dated public sources and clean URL metadata
         run: |
           node scripts/college-public-sources.cjs --check
+          node scripts/academic-public-sources.cjs --check
           node scripts/web-routes.cjs --check
       - name: Generate offline update manifest
         run: node scripts/offline-manifest.cjs site

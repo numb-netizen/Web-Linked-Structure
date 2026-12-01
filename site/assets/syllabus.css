@@ -1,1 +1,6 @@
 .chap:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+.public-study-source{max-width:760px;overflow-wrap:anywhere}
+.public-study-source h2{font-size:16px;line-height:1.7;margin:0 0 8px}
+.public-study-source ul{padding-left:22px;margin:0 0 10px}
+.public-study-source li+li{margin-top:8px}
+.public-study-source p{margin:0}
