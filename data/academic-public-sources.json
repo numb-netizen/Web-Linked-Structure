@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-11-19",
+  "reviewDateBn": "১৯ নভেম্বর ২০২৬",
+  "cohort": "২০২৫–২৬",
+  "catalogue": {
+    "title": "২০২৫–২৬ শিক্ষাবর্ষের উচ্চ মাধ্যমিক স্তরের একাদশ–দ্বাদশ শ্রেণির পাঠ্যপুস্তক",
+    "url": "https://nctb.gov.bd/pages/static-pages/6922e145933eb65569e2b37b",
+    "contentUpdatedAt": "2026-05-07",
+    "contentUpdatedAtBn": "৭ মে ২০২৬"
+  },
+  "textbooks": [
+    {
+      "id": "literature",
+      "title": "সাহিত্যপাঠ",
+      "subjectPage": "bangla",
+      "viewerUrl": "https://drive.google.com/file/d/1Bfyt8NADDsRtpNt--mdDDzc29EV5Nnsu/view?usp=sharing",
+      "listedUrl": "https://drive.google.com/file/d/1Bfyt8NADDsRtpNt--mdDDzc29EV5Nnsu/view?usp=sharing"
+    },
+    {
+      "id": "supplementary",
+      "title": "সহপাঠ",
+      "subjectPage": "bangla",
+      "viewerUrl": "https://drive.google.com/file/d/1-uzjMdBX2dDj9OJoBZMdUhG3kNyCxOWS/view?usp=drive_link",
+      "listedUrl": "http://drive.google.com/file/d/1-uzjMdBX2dDj9OJoBZMdUhG3kNyCxOWS/view?usp=drive_link"
+    },
+    {
+      "id": "english",
+      "title": "English for Today",
+      "subjectPage": "english",
+      "viewerUrl": "https://drive.google.com/file/d/1H7XcLs60Lv-tZ22W1tq-7IeYzJvXqvnq/view?usp=drive_link",
+      "listedUrl": "http://drive.google.com/file/d/1H7XcLs60Lv-tZ22W1tq-7IeYzJvXqvnq/view?usp=drive_link"
+    },
+    {
+      "id": "ict-bangla",
+      "title": "তথ্য ও যোগাযোগ প্রযুক্তি — বাংলা ভার্সন",
+      "subjectPage": "ict",
+      "viewerUrl": "https://drive.google.com/file/d/1u8XBDqaTmWk64_Zw_Xye9mcu_V0u4csv/view?usp=drive_link",
+      "listedUrl": "http://drive.google.com/file/d/1u8XBDqaTmWk64_Zw_Xye9mcu_V0u4csv/view?usp=drive_link"
+    },
+    {
+      "id": "ict-english",
+      "title": "তথ্য ও যোগাযোগ প্রযুক্তি — ইংরেজি ভার্সন",
+      "subjectPage": "ict",
+      "viewerUrl": "https://drive.google.com/file/d/1LbJrtKjddc9FE80RkNhYZbcSf1sGazlQ/view?usp=drive_link",
+      "listedUrl": "http://drive.google.com/file/d/1LbJrtKjddc9FE80RkNhYZbcSf1sGazlQ/view?usp=drive_link"
+    }
+  ],
+  "curriculumUrl": "https://nctb.gov.bd/pages/files/6922dbc6933eb65569e0c702",
+  "banglaNoticeUrl": "https://nctb.gov.bd/pages/notices/695b9e5235ce18e1c05af63d",
+  "boardHscUrl": "https://sylhetboard.gov.bd/corner/hsc",
+  "syllabusAuditComplete": false,
+  "hsc2027FinalRoutineVerified": false,
+  "currentCollegeRoutineVerified": false,
+  "collegeNoticeUrl": "https://chugc.edu.bd/?page_id=17",
+  "collegeDirectFetchVerified": false
+}
