@@ -46,6 +46,7 @@ jobs:
         run: node scripts/generate-sitemap.cjs --lastmod
       - name: Check dated public sources and clean URL metadata
         run: |
+          node scripts/college-notice-copies.cjs --check
           node scripts/college-public-sources.cjs --check
           node scripts/academic-public-sources.cjs --check
           node scripts/web-routes.cjs --check

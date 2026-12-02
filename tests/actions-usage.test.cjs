@@ -75,7 +75,7 @@ test('website CI keeps complete PR validation without a second feature-branch pu
   assert.deepEqual(keys(triggers, 2), ['push', 'pull_request', 'workflow_dispatch']);
   assert.deepEqual(inlineList(block(triggers, 'push', 2), 'branches', 4), ['main']);
   assert.match(source, /node --test tests\/\*\.test\.cjs/);
-  assert.match(source, /for suite in license-policy android web-linked galaxy text-motion study-routines bangla-mcq ict-mcq hadi-speech college-archive web-routes desktop-lite accessibility/);
+  assert.match(source, /for suite in license-policy android web-linked galaxy text-motion study-routines college-notice bangla-mcq ict-mcq hadi-speech college-archive web-routes desktop-lite accessibility/);
 });
 
 test('every push workflow has standard ref-scoped concurrency, with explicit publication-safe exceptions', () => {

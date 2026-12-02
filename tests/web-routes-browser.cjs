@@ -114,6 +114,15 @@ function quiet(result,expectedSources=[]){
       }
       assert.deepEqual(result.externalImages,[],'merely visiting/refreshing all directories never loads archival media');
       assert.deepEqual(result.sourceTabs,[],'catalogue links never request a textbook automatically');
+      await cleanPage(page,'index','?notice=copy','#college-notice');
+      assert.equal(await page.locator('#college-notice').count(),1);
+      assert.match(await page.locator('#college-notice').textContent(),/নোটিশে বলা হয়েছে/);
+      assert.equal(await page.locator('#college-notice time').getAttribute('datetime'),'2026-11-30');
+      assert.equal(await page.locator('#parents-meeting .meet-row').count(),2);
+      await cleanPage(page,'college-info','?notice=sources','#shared-notices');
+      assert.match(await page.locator('#shared-notices').textContent(),/Temp-এর পিন করা কপি/);
+      await page.locator('#shared-notices a[href="/#college-notice"]').first().click();
+      await page.waitForURL(SITE_ORIGIN+'/#college-notice',{waitUntil:'load'});
       await cleanPage(page,'college-info','','#academic-sources');
       assert.equal(await page.locator('#academic-sources a[href^="https://drive.google.com/"]').count(),5);
       assert.match(await page.locator('#academic-sources').textContent(),/বইয়ের লিংক পাওয়া মানে পূর্ণ সিলেবাস যাচাই নয়/);
@@ -214,7 +223,7 @@ function quiet(result,expectedSources=[]){
     for(const width of [320,1440])for(const theme of ['light','dark']){
       const result=await setup(browser,{width}),{context,page}=result;
       await context.addInitScript(theme=>localStorage.setItem('site:theme',theme),theme);
-      for(const [id,fragment] of [['college-info','academic-sources'],['college-info','board-updates'],['teachers','board-teacher-evidence'],['bangla','official-textbooks'],['english','official-textbooks'],['ict','official-textbooks'],['college-routine','routine-source-status'],['hsc-2027-routine','routine-source-status']]){
+      for(const [id,fragment] of [['index','college-notice'],['college-info','shared-notices'],['college-info','academic-sources'],['college-info','board-updates'],['teachers','board-teacher-evidence'],['bangla','official-textbooks'],['english','official-textbooks'],['ict','official-textbooks'],['college-routine','routine-source-status'],['hsc-2027-routine','routine-source-status']]){
         // Two sections share college-info. A distinct query forces a real HTTP
         // document request; a fragment-only jump legitimately has no response.
         await cleanPage(page,id,'?audit='+fragment,'#'+fragment);await audit(page,`${id} ${fragment} clean URL ${width}px ${theme}`);

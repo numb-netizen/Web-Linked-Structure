@@ -106,7 +106,7 @@ test('academic blocks are escaped, deterministic, reachable without JS and never
   assert.match(escaped,/&lt;script&gt;x&lt;\/script&gt;&amp;&quot;/);
   assert.doesNotMatch(escaped,/<script>/);
   const manifest=require('../scripts/offline-manifest.cjs').makeManifest(path.join(root,'site')).files;
-  assert.equal(manifest.length,125);
+  assert.equal(manifest.length,127);
   assert.ok(manifest.some(f=>f.path==='college-info.html'));
   assert.ok(manifest.some(f=>f.path==='assets/syllabus.css'));
   assert.ok(manifest.every(f=>!/^https?:|\.pdf$|\/(?:literature|english-for-today)\.pdf$/i.test(f.path)));
