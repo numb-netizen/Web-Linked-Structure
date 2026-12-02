@@ -84,11 +84,11 @@ test('web rebasing preserves queries, fragments, data attributes, downloads and 
   for(const text of [' href="/teachers/?a=1&amp;b=2#teacher-history-one"',' href="#local"',' href="?view=2#local"',' href="/teachers.html" download',' href="tel:01700000000"',' href="https://example.org/teachers.html"',' src="/assets/photo.webp" data-archive-src="assets/untouched.webp"',' poster="/assets/poster.webp"',' rel="canonical" href="https://chugc.cc.cd/physics/"'])assert.ok(html.includes(text),text);
 });
 
-test('web build adds exactly 33 owned directory indexes while all 125 native manifest resources stay byte-identical',()=>{
+test('web build adds exactly 33 owned directory indexes while all 127 native manifest resources stay byte-identical',()=>{
   const output=path.join(temporary,'web');assert.equal(routes.copyForPreview(output),33);
   const before=fs.readFileSync(path.join(site,'offline-manifest.json'));
   assert.ok(before.equals(fs.readFileSync(path.join(output,'offline-manifest.json'))));
-  const manifest=routes.verifyFlatManifest(output);assert.equal(manifest.files.length,125);
+  const manifest=routes.verifyFlatManifest(output);assert.equal(manifest.files.length,127);
   for(const entry of manifest.files)assert.deepEqual(fs.readFileSync(path.join(output,entry.path)),fs.readFileSync(path.join(site,entry.path)),entry.path);
   assert.equal(manifest.files.some(f=>routes.ids.some(id=>f.path===id+'/index.html')),false);
   assert.equal(manifest.files.some(f=>/\.mp4$/.test(f.path)),false);

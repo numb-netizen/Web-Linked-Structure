@@ -70,6 +70,14 @@ Readable catalogue rows do **not** certify the complete HSC 2027 syllabus. The c
 
 See [the subject audit](syllabus-verification.md) and [refresh evidence](public-information-refresh.md). No tracker key/meaning, personal study plan, quiz bank, teacher card, app release, feedback service or backend data is changed.
 
+## Bond/Cyou notice copies stay separate from official evidence
+
+The user requested the comparison sites' **notices**, not their dashboard, timer, search or backup features. `data/college-notice-copies.json` and `scripts/college-notice-copies.cjs` add one deduplicated teaching-suspension copy at `/#college-notice`, with its source ledger at `/college-info/#shared-notices`. The two sites describe **1–8 December 2026**, for **HSC 2026 supplementary** exams, with office work continuing except on government holidays.
+
+The inspected image is dated **30 November 2026**, after this review's **19 November 2026** date. The user explicitly requested publication **without warning boxes/text**. The display therefore uses attributed notice wording, the printed date, image and source links, not a claim of independent college authentication/current applicability. The official-board inventory/cutoff and academic-completeness flags are unchanged. There is no automatic class-reopening claim/countdown. The existing parents' notice/image and its legacy anchor remain intact. Old scholarship/form mentions remain historical; unverified indexed headings and the unofficial domain-renewal appeal are not copied into the new college-notice section.
+
+The comparison image endpoints could not be read; the small unmodified JPEG comes from a pinned `numb-netizen/Temp` source, whose current hostname is **not assumed to be Bond**. Its exact bytes and separate provenance are documented in [notice-copy evidence](college-notice-copies.md). The site makes no automatic external image or source request.
+
 ## Teacher evidence and social-profile limits
 
 The teacher page adds dated institutional evidence, separate from the booklet cards and old website archive:
@@ -88,6 +96,7 @@ The supplied campus image, two explicit-click archive-source entries, historical
 ## Regeneration, preview and regression checks
 
 ```bash
+node scripts/college-notice-copies.cjs
 node scripts/college-public-sources.cjs
 node scripts/academic-public-sources.cjs
 node scripts/web-routes.cjs --generate
@@ -95,6 +104,7 @@ node scripts/site-navigation.cjs
 node scripts/generate-sitemap.cjs
 node scripts/breadcrumbs.cjs
 node scripts/college-archive.cjs --check
+node scripts/college-notice-copies.cjs --check
 node scripts/college-public-sources.cjs --check
 node scripts/academic-public-sources.cjs --check
 node scripts/web-routes.cjs --check
@@ -104,7 +114,7 @@ node --test tests/*.test.cjs
 python3 -m unittest discover -s tests -p '*_test.py'
 ```
 
-The offline source snapshot still contains **125 resources**; directory aliases, externally linked textbooks/PDFs, remote archive images and the speech MP4 remain outside that manifest. Do not rerun the manifest generator over an already-expanded web upload.
+The offline source snapshot now contains **127 resources** (the earlier 125 plus the notice JPEG and its local CSS); directory aliases, externally linked textbooks/PDFs, remote archive images and the speech MP4 remain outside that manifest. Do not rerun the manifest generator over an already-expanded web upload.
 
 For a flat/native-compatible preview, serve `site/` on port 8765. To preview actual directory indexes, serve the generated ignored output instead, for example:
 
@@ -114,6 +124,6 @@ python3 -m http.server 8766 --bind 0.0.0.0 \
 # Open /teachers/ or /college-info/#board-updates on that preview.
 ```
 
-The origin-gated legacy redirect intentionally does not run at a generic local preview origin. The dedicated `tests/web-routes-browser.cjs` creates its own temporary static HTTP server and intercepts the public browser origin to that **local** server. It tests all 33 directories' direct entry/refresh with and without JavaScript, all 34 legacy bookmarks, queries/fragments, assets, tracker continuity, routine keyboard/history, quiz/report links, explicit gallery fixtures, script/storage failure and Android, same-origin Windows Lite/WebView2 and localhost exclusions. Thirty-two default axe + target-size audits cover the academic/board/teacher source sections, three subject snippets and two routine-status notes at 320/1440 px in both themes. The textbook tabs use exact-URL local fixtures, with no automatic book requests, and reciprocal academic links are exercised with scripts both enabled and disabled. That harness is not a deployed-origin validation or proof that remote source PDFs/images remain available.
+The origin-gated legacy redirect intentionally does not run at a generic local preview origin. The dedicated `tests/web-routes-browser.cjs` creates its own temporary static HTTP server and intercepts the public browser origin to that **local** server. It tests all 33 directories' direct entry/refresh with and without JavaScript, all 34 legacy bookmarks, queries/fragments, assets, tracker continuity, routine keyboard/history, quiz/report links, explicit gallery fixtures, script/storage failure and Android, same-origin Windows Lite/WebView2 and localhost exclusions. Forty default axe + target-size audits cover the notice copy/source ledger, academic/board/teacher source sections, three subject snippets and two routine-status notes at 320/1440 px in both themes. The textbook tabs use exact-URL local fixtures, with no automatic book requests, and reciprocal academic links are exercised with scripts both enabled and disabled. That harness is not a deployed-origin validation or proof that remote source PDFs/images remain available.
 
-Run all 13 `tests/*-browser.cjs` suites listed in `.github/workflows/site-tests.yml` with the existing Playwright/axe dependencies. There are no real portal logins, feedback POSTs, student submissions or external image downloads in these tests. Automated audits do not certify full accessibility, media captions, source freshness or authenticated portal behavior.
+Run all 14 `tests/*-browser.cjs` suites listed in `.github/workflows/site-tests.yml` with the existing Playwright/axe dependencies. There are no real portal logins, feedback POSTs, student submissions or external image downloads in these tests. Automated audits do not certify full accessibility, media captions, source freshness or authenticated portal behavior.

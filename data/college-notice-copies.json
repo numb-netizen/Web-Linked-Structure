@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-11-19",
+  "reviewDateBn": "১৯ নভেম্বর ২০২৬",
+  "sources": [
+    {
+      "id": "bond",
+      "label": "Bond-এর নোটিশ",
+      "pageUrl": "https://chugc.bond/#college-notice",
+      "listedImageUrl": "https://chugc.bond/assets/class-suspended-notice-2026.jpg"
+    },
+    {
+      "id": "cyou",
+      "label": "Cyou-এর নোটিশ ও আর্কাইভ",
+      "pageUrl": "https://chugc.cyou/notices/#college-notice",
+      "listedImageUrl": "https://chugc.cyou/assets/photos/class-suspended-notice-2026.jpg"
+    }
+  ],
+  "notice": {
+    "id": "class-closure-2026-12",
+    "title": "১–৮ ডিসেম্বর পাঠদান ও শ্রেণি কার্যক্রম বন্ধের নোটিশ",
+    "documentDate": "2026-11-30",
+    "documentDateBn": "৩০ নভেম্বর ২০২৬",
+    "referenceNumber": null,
+    "startsOn": "2026-12-01",
+    "endsOn": "2026-12-08",
+    "dateRangeBn": "১–৮ ডিসেম্বর ২০২৬",
+    "examScope": "HSC ২০২৬ সাপ্লিমেন্টারি",
+    "officialPublicationVerified": false,
+    "currentApplicabilityVerified": false,
+    "image": {
+      "path": "assets/class-closure-notice-2026-12.jpg",
+      "repository": "numb-netizen/Temp",
+      "commit": "9c51b787dd3c7ebbc70f81a347cde1db6cdf3dad",
+      "sourcePath": "site/assets/class-closure-notice-2026-12.jpg",
+      "gitBlob": "b6b0f84009fd0f2c3d706d81899a12d01fbf3ed2",
+      "sha256": "2a0b2b40ff4977c76d36bfdd6d16eebf37e4c80ad53020a32e4147cb1172a6ad",
+      "bytes": 80676,
+      "width": 998,
+      "height": 1422,
+      "alt": "৩০ নভেম্বর ২০২৬ তারিখ লেখা নোটিশের অনুলিপি: HSC ২০২৬ সাপ্লিমেন্টারি পরীক্ষার কারণে ১–৮ ডিসেম্বর পাঠদান ও শ্রেণি কার্যক্রম বন্ধ; সরকারি ছুটি ছাড়া অফিস চালু থাকার উল্লেখ"
+    }
+  }
+}
